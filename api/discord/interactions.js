@@ -1,10 +1,19 @@
 import nacl from "tweetnacl";
 
+export const config = {
+    api: {
+        bodyParser: false,
+    },
+};
+
 function getRawBody(req) {
     return new Promise((resolve, reject) => {
         if (typeof req.rawBody === "string") return resolve(Buffer.from(req.rawBody));
         if (Buffer.isBuffer(req.body)) return resolve(req.body);
         if (typeof req.body === "string") return resolve(Buffer.from(req.body));
+        if (req.readableEnded) {
+            return resolve(Buffer.from(req.body ? JSON.stringify(req.body) : ""));
+        }
 
         const chunks = [];
         req.on("data", (c) => chunks.push(c));
