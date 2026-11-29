@@ -1269,10 +1269,6 @@
                                     <i data-lucide="eye" class="w-4 h-4"></i>
                                     <span>Xem lại nội dung đã nộp</span>
                                 </button>
-                                <button type="button" onclick="editSubmittedApplication()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2">
-                                    <i data-lucide="edit-3" class="w-4 h-4"></i>
-                                    <span>Nộp lại / Chỉnh sửa đơn</span>
-                                </button>
                             </div>
                         </div>
                     </div>
@@ -3048,13 +3044,6 @@
                 btn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i><span>Xem lại nội dung đã nộp</span>`;
             }
             lucide.createIcons();
-        }
-
-        function editSubmittedApplication() {
-            submittedApplication = null;
-            updateUIAuthState();
-            switchWhitelistSubmode('create');
-            showToast('Đã mở lại biểu mẫu để bạn chỉnh sửa thông tin.');
         }
 
         (function initScrollPhotoScatter() {
