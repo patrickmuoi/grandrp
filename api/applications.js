@@ -76,57 +76,61 @@ export default async function handler(req, res) {
         const appRecord = inserted[0];
 
         if (botToken && reviewChannelId) {
-            const snippet = appRecord.backstory_text.length > 600
-                ? `${appRecord.backstory_text.slice(0, 600)}...`
-                : appRecord.backstory_text;
+            try {
+                const snippet = appRecord.backstory_text.length > 600
+                    ? `${appRecord.backstory_text.slice(0, 600)}...`
+                    : appRecord.backstory_text;
 
-            await fetch(`https://discord.com/api/v10/channels/${reviewChannelId}/messages`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bot ${botToken}`,
-                },
-                body: JSON.stringify({
-                    embeds: [
-                        {
-                            title: `ĐƠN WHITELIST MỚI • ${appRecord.code}`,
-                            color: 0xf59e0b,
-                            fields: [
-                                { name: "Người nộp", value: `<@${appRecord.discord_id}> (${appRecord.discord_username})`, inline: true },
-                                { name: "Discord ID", value: `\`${appRecord.discord_id}\``, inline: true },
-                                { name: "Năm sinh", value: `${appRecord.birth_year}`, inline: true },
-                                { name: "Nhân vật IC", value: appRecord.char_name, inline: true },
-                                { name: "Quốc tịch", value: appRecord.char_origin, inline: true },
-                                { name: "Kinh nghiệm RP", value: appRecord.rp_exp, inline: true },
-                                { name: "Steam", value: appRecord.steam_url, inline: false },
-                                { name: "Tiểu sử nhân vật", value: snippet || "Không có", inline: false },
-                                { name: "Câu 3 (RDM)", value: `Đáp án ${appRecord.q3_answer}`, inline: true },
-                                { name: "Trạng thái", value: "⏳ Đang chờ xét duyệt", inline: true },
-                            ],
-                            timestamp: new Date().toISOString(),
-                        },
-                    ],
-                    components: [
-                        {
-                            type: 1,
-                            components: [
-                                {
-                                    type: 2,
-                                    style: 3,
-                                    label: "Duyệt đơn",
-                                    custom_id: `wl_approve:${appRecord.id}`,
-                                },
-                                {
-                                    type: 2,
-                                    style: 4,
-                                    label: "Từ chối",
-                                    custom_id: `wl_reject:${appRecord.id}`,
-                                },
-                            ],
-                        },
-                    ],
-                }),
-            });
+                await fetch(`https://discord.com/api/v10/channels/${reviewChannelId}/messages`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bot ${botToken}`,
+                    },
+                    body: JSON.stringify({
+                        embeds: [
+                            {
+                                title: `ĐƠN WHITELIST MỚI • ${appRecord.code}`,
+                                color: 0xf59e0b,
+                                fields: [
+                                    { name: "Người nộp", value: `<@${appRecord.discord_id}> (${appRecord.discord_username})`, inline: true },
+                                    { name: "Discord ID", value: `\`${appRecord.discord_id}\``, inline: true },
+                                    { name: "Năm sinh", value: `${appRecord.birth_year}`, inline: true },
+                                    { name: "Nhân vật IC", value: appRecord.char_name, inline: true },
+                                    { name: "Quốc tịch", value: appRecord.char_origin, inline: true },
+                                    { name: "Kinh nghiệm RP", value: appRecord.rp_exp, inline: true },
+                                    { name: "Steam", value: appRecord.steam_url, inline: false },
+                                    { name: "Tiểu sử nhân vật", value: snippet || "Không có", inline: false },
+                                    { name: "Câu 3 (RDM)", value: `Đáp án ${appRecord.q3_answer}`, inline: true },
+                                    { name: "Trạng thái", value: "⏳ Đang chờ xét duyệt", inline: true },
+                                ],
+                                timestamp: new Date().toISOString(),
+                            },
+                        ],
+                        components: [
+                            {
+                                type: 1,
+                                components: [
+                                    {
+                                        type: 2,
+                                        style: 3,
+                                        label: "Duyệt đơn",
+                                        custom_id: `wl_approve:${appRecord.id}`,
+                                    },
+                                    {
+                                        type: 2,
+                                        style: 4,
+                                        label: "Từ chối",
+                                        custom_id: `wl_reject:${appRecord.id}`,
+                                    },
+                                ],
+                            },
+                        ],
+                    }),
+                });
+            } catch (discordErr) {
+                console.error("Discord notify error:", discordErr);
+            }
         }
 
         return res.status(201).json({ application: appRecord });
