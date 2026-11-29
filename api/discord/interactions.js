@@ -34,6 +34,69 @@ function verifyDiscordSignature(rawBodyBuf, signatureHex, timestamp, publicKeyHe
     }
 }
 
+function buildDmEmbed(appData, nextStatus, reviewer) {
+    const isApproved = nextStatus === "approved";
+    const reviewerLabel = reviewer?.global_name || reviewer?.username || (reviewer?.id ? `<@${reviewer.id}>` : "Ban Quản Trị");
+
+    return {
+        title: isApproved
+            ? `✅ ĐƠN WHITELIST ĐÃ ĐƯỢC DUYỆT • ${appData.code || ""}`
+            : `❌ ĐƠN WHITELIST BỊ TỪ CHỐI • ${appData.code || ""}`,
+        description: isApproved
+            ? `Chúc mừng <@${appData.discord_id}>! Hồ sơ nhập vai của bạn tại **Grand Roleplay** đã được Ban Quản Trị phê duyệt.`
+            : `Rất tiếc <@${appData.discord_id}>, hồ sơ Whitelist của bạn tại **Grand Roleplay** chưa đạt yêu cầu trong đợt xét duyệt lần này.`,
+        color: isApproved ? 0x10b981 : 0xef4444,
+        fields: [
+            { name: "Nhân vật IC", value: appData.char_name || "Không rõ", inline: true },
+            { name: "Trạng thái", value: isApproved ? "✅ Đã duyệt" : "❌ Bị từ chối", inline: true },
+            { name: isApproved ? "Người duyệt" : "Người xử lý", value: String(reviewerLabel), inline: true },
+        ],
+        footer: {
+            text: isApproved
+                ? "Grand Roleplay • Chúc bạn có những giờ phút nhập vai vui vẻ!"
+                : "Grand Roleplay • Vui lòng liên hệ Staff trên Discord nếu cần hỗ trợ.",
+        },
+        timestamp: new Date().toISOString(),
+    };
+}
+
+async function sendWhitelistResultDM(botToken, appData, nextStatus, reviewer) {
+    try {
+        const dmChannelRes = await fetch("https://discord.com/api/v10/users/@me/channels", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bot ${botToken}`,
+            },
+            body: JSON.stringify({ recipient_id: String(appData.discord_id) }),
+        });
+
+        const dmChannel = await dmChannelRes.json();
+        if (!dmChannelRes.ok || !dmChannel?.id) {
+            console.error("Failed to open DM channel:", dmChannel);
+            return;
+        }
+
+        const msgRes = await fetch(`https://discord.com/api/v10/channels/${dmChannel.id}/messages`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bot ${botToken}`,
+            },
+            body: JSON.stringify({
+                embeds: [buildDmEmbed(appData, nextStatus, reviewer)],
+            }),
+        });
+
+        if (!msgRes.ok) {
+            const errData = await msgRes.json().catch(() => ({}));
+            console.error("Failed to send DM message:", errData);
+        }
+    } catch (err) {
+        console.error("Discord DM error:", err);
+    }
+}
+
 export default async function handler(req, res) {
     if (req.method !== "POST") return res.status(405).send("Method Not Allowed");
 
@@ -99,23 +162,36 @@ export default async function handler(req, res) {
         const updatedRows = await patchRes.json();
         const appData = Array.isArray(updatedRows) ? updatedRows[0] : null;
 
+        const botToken = process.env.DISCORD_BOT_TOKEN;
+        const sideEffects = [];
+
         if (
             nextStatus === "approved" &&
             appData?.discord_id &&
-            process.env.DISCORD_BOT_TOKEN &&
+            botToken &&
             process.env.DISCORD_GUILD_ID &&
             process.env.DISCORD_WHITELIST_ROLE_ID
         ) {
-            await fetch(
-                `https://discord.com/api/v10/guilds/${process.env.DISCORD_GUILD_ID}/members/${appData.discord_id}/roles/${process.env.DISCORD_WHITELIST_ROLE_ID}`,
-                {
-                    method: "PUT",
-                    headers: {
-                        Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
-                        "X-Audit-Log-Reason": `Approved whitelist ${appData.code}`,
-                    },
-                }
+            sideEffects.push(
+                fetch(
+                    `https://discord.com/api/v10/guilds/${process.env.DISCORD_GUILD_ID}/members/${appData.discord_id}/roles/${process.env.DISCORD_WHITELIST_ROLE_ID}`,
+                    {
+                        method: "PUT",
+                        headers: {
+                            Authorization: `Bot ${botToken}`,
+                            "X-Audit-Log-Reason": `Approved whitelist ${appData.code}`,
+                        },
+                    }
+                ).catch((err) => console.error("Discord role assign error:", err))
             );
+        }
+
+        if (appData?.discord_id && botToken) {
+            sideEffects.push(sendWhitelistResultDM(botToken, appData, nextStatus, reviewer));
+        }
+
+        if (sideEffects.length > 0) {
+            await Promise.allSettled(sideEffects);
         }
 
         const oldEmbed = interaction.message?.embeds?.[0] || {};
