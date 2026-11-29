@@ -34,33 +34,39 @@ function verifyDiscordSignature(rawBodyBuf, signatureHex, timestamp, publicKeyHe
     }
 }
 
-function buildDmEmbed(appData, nextStatus, reviewer) {
+function buildDmEmbed(appData, nextStatus, reviewer, reason = "") {
     const isApproved = nextStatus === "approved";
     const reviewerLabel = reviewer?.global_name || reviewer?.username || (reviewer?.id ? `<@${reviewer.id}>` : "Ban Quản Trị");
+
+    const fields = [
+        { name: "Nhân vật IC", value: appData.char_name || "Không rõ", inline: true },
+        { name: "Trạng thái", value: isApproved ? "✅ Đã duyệt" : "❌ Bị từ chối", inline: true },
+        { name: isApproved ? "Người duyệt" : "Người xử lý", value: String(reviewerLabel), inline: true },
+    ];
+
+    if (!isApproved && reason) {
+        fields.push({ name: "Lý do từ chối", value: reason, inline: false });
+    }
 
     return {
         title: isApproved
             ? `✅ ĐƠN WHITELIST ĐÃ ĐƯỢC DUYỆT • ${appData.code || ""}`
             : `❌ ĐƠN WHITELIST BỊ TỪ CHỐI • ${appData.code || ""}`,
         description: isApproved
-            ? `Chúc mừng <@${appData.discord_id}>! Hồ sơ nhập vai của bạn tại **Grand Roleplay** đã được Ban Quản Trị phê duyệt.`
-            : `Rất tiếc <@${appData.discord_id}>, hồ sơ Whitelist của bạn tại **Grand Roleplay** chưa đạt yêu cầu trong đợt xét duyệt lần này.`,
+            ? "Đơn Whitelist của bạn đã được duyệt chúc bạn có niềm vui khi trải nghiệm Grand Roleplay!"
+            : `Rất tiếc <@${appData.discord_id}>, đơn Whitelist của bạn tại **Grand Roleplay** đã bị từ chối.`,
         color: isApproved ? 0x10b981 : 0xef4444,
-        fields: [
-            { name: "Nhân vật IC", value: appData.char_name || "Không rõ", inline: true },
-            { name: "Trạng thái", value: isApproved ? "✅ Đã duyệt" : "❌ Bị từ chối", inline: true },
-            { name: isApproved ? "Người duyệt" : "Người xử lý", value: String(reviewerLabel), inline: true },
-        ],
+        fields,
         footer: {
             text: isApproved
-                ? "Grand Roleplay • Chúc bạn có những giờ phút nhập vai vui vẻ!"
+                ? "Grand Roleplay • Chào mừng bạn gia nhập thành phố!"
                 : "Grand Roleplay • Vui lòng liên hệ Staff trên Discord nếu cần hỗ trợ.",
         },
         timestamp: new Date().toISOString(),
     };
 }
 
-async function sendWhitelistResultDM(botToken, appData, nextStatus, reviewer) {
+async function sendWhitelistResultDM(botToken, appData, nextStatus, reviewer, reason = "") {
     try {
         const dmChannelRes = await fetch("https://discord.com/api/v10/users/@me/channels", {
             method: "POST",
@@ -84,7 +90,7 @@ async function sendWhitelistResultDM(botToken, appData, nextStatus, reviewer) {
                 Authorization: `Bot ${botToken}`,
             },
             body: JSON.stringify({
-                embeds: [buildDmEmbed(appData, nextStatus, reviewer)],
+                embeds: [buildDmEmbed(appData, nextStatus, reviewer, reason)],
             }),
         });
 
@@ -95,6 +101,96 @@ async function sendWhitelistResultDM(botToken, appData, nextStatus, reviewer) {
     } catch (err) {
         console.error("Discord DM error:", err);
     }
+}
+
+async function processApplicationDecision({ appId, nextStatus, reason = "", reviewer, interaction, res }) {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const sbHeaders = {
+        "Content-Type": "application/json",
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+        Prefer: "return=representation",
+    };
+
+    const patchBody = {
+        status: nextStatus,
+        reviewed_by: reviewer?.username || reviewer?.id || "Staff",
+        reviewed_at: new Date().toISOString(),
+    };
+    if (nextStatus === "rejected" && reason) {
+        patchBody.review_note = reason;
+    }
+
+    const patchRes = await fetch(
+        `${supabaseUrl}/rest/v1/whitelist_applications?id=eq.${encodeURIComponent(appId)}`,
+        {
+            method: "PATCH",
+            headers: sbHeaders,
+            body: JSON.stringify(patchBody),
+        }
+    );
+
+    const updatedRows = await patchRes.json();
+    const appData = Array.isArray(updatedRows) ? updatedRows[0] : null;
+
+    const botToken = process.env.DISCORD_BOT_TOKEN;
+    const sideEffects = [];
+
+    if (
+        nextStatus === "approved" &&
+        appData?.discord_id &&
+        botToken &&
+        process.env.DISCORD_GUILD_ID &&
+        process.env.DISCORD_WHITELIST_ROLE_ID
+    ) {
+        sideEffects.push(
+            fetch(
+                `https://discord.com/api/v10/guilds/${process.env.DISCORD_GUILD_ID}/members/${appData.discord_id}/roles/${process.env.DISCORD_WHITELIST_ROLE_ID}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `Bot ${botToken}`,
+                        "X-Audit-Log-Reason": `Approved whitelist ${appData.code}`,
+                    },
+                }
+            ).catch((err) => console.error("Discord role assign error:", err))
+        );
+    }
+
+    if (appData?.discord_id && botToken) {
+        sideEffects.push(sendWhitelistResultDM(botToken, appData, nextStatus, reviewer, reason));
+    }
+
+    if (sideEffects.length > 0) {
+        await Promise.allSettled(sideEffects);
+    }
+
+    const oldEmbed = interaction.message?.embeds?.[0] || {};
+    const statusText = nextStatus === "approved"
+        ? `✅ ĐÃ DUYỆT bởi <@${reviewer?.id}>`
+        : `❌ ĐÃ TỪ CHỐI bởi <@${reviewer?.id}>`;
+
+    const updatedFields = (oldEmbed.fields || []).map((f) =>
+        f.name === "Trạng thái" ? { ...f, value: statusText } : f
+    );
+    if (nextStatus === "rejected" && reason) {
+        updatedFields.push({ name: "Lý do từ chối", value: reason, inline: false });
+    }
+
+    return res.status(200).json({
+        type: 7,
+        data: {
+            embeds: [
+                {
+                    ...oldEmbed,
+                    color: nextStatus === "approved" ? 0x10b981 : 0xef4444,
+                    fields: updatedFields,
+                },
+            ],
+            components: [],
+        },
+    });
 }
 
 export default async function handler(req, res) {
@@ -115,7 +211,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ type: 1 });
     }
 
-    if (interaction.type === 3) {
+    if (interaction.type === 3 || interaction.type === 5) {
         const reviewer = interaction.member?.user || interaction.user;
         const reviewerRoles = interaction.member?.roles || [];
         const staffRoleId = process.env.DISCORD_STAFF_ROLE_ID;
@@ -128,93 +224,62 @@ export default async function handler(req, res) {
         }
 
         const [action, appId] = String(interaction.data?.custom_id || "").split(":");
-        const nextStatus = action === "wl_approve" ? "approved" : action === "wl_reject" ? "rejected" : null;
 
-        if (!nextStatus || !appId) {
+        if (interaction.type === 3 && action === "wl_reject" && appId) {
             return res.status(200).json({
-                type: 4,
-                data: { content: "⚠️ Action không hợp lệ.", flags: 64 },
+                type: 9,
+                data: {
+                    custom_id: `wl_reject_modal:${appId}`,
+                    title: "Từ chối đơn Whitelist",
+                    components: [
+                        {
+                            type: 1,
+                            components: [
+                                {
+                                    type: 4,
+                                    custom_id: "reject_reason",
+                                    label: "Lý do từ chối đơn",
+                                    style: 2,
+                                    min_length: 3,
+                                    max_length: 500,
+                                    placeholder: "Nhập lý do từ chối để gửi tới người nộp đơn...",
+                                    required: true,
+                                },
+                            ],
+                        },
+                    ],
+                },
             });
         }
 
-        const supabaseUrl = process.env.SUPABASE_URL;
-        const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-        const sbHeaders = {
-            "Content-Type": "application/json",
-            apikey: supabaseKey,
-            Authorization: `Bearer ${supabaseKey}`,
-            Prefer: "return=representation",
-        };
-
-        const patchRes = await fetch(
-            `${supabaseUrl}/rest/v1/whitelist_applications?id=eq.${encodeURIComponent(appId)}`,
-            {
-                method: "PATCH",
-                headers: sbHeaders,
-                body: JSON.stringify({
-                    status: nextStatus,
-                    reviewed_by: reviewer?.username || reviewer?.id || "Staff",
-                    reviewed_at: new Date().toISOString(),
-                }),
-            }
-        );
-
-        const updatedRows = await patchRes.json();
-        const appData = Array.isArray(updatedRows) ? updatedRows[0] : null;
-
-        const botToken = process.env.DISCORD_BOT_TOKEN;
-        const sideEffects = [];
-
-        if (
-            nextStatus === "approved" &&
-            appData?.discord_id &&
-            botToken &&
-            process.env.DISCORD_GUILD_ID &&
-            process.env.DISCORD_WHITELIST_ROLE_ID
-        ) {
-            sideEffects.push(
-                fetch(
-                    `https://discord.com/api/v10/guilds/${process.env.DISCORD_GUILD_ID}/members/${appData.discord_id}/roles/${process.env.DISCORD_WHITELIST_ROLE_ID}`,
-                    {
-                        method: "PUT",
-                        headers: {
-                            Authorization: `Bot ${botToken}`,
-                            "X-Audit-Log-Reason": `Approved whitelist ${appData.code}`,
-                        },
-                    }
-                ).catch((err) => console.error("Discord role assign error:", err))
-            );
+        if (interaction.type === 3 && action === "wl_approve" && appId) {
+            return processApplicationDecision({
+                appId,
+                nextStatus: "approved",
+                reviewer,
+                interaction,
+                res,
+            });
         }
 
-        if (appData?.discord_id && botToken) {
-            sideEffects.push(sendWhitelistResultDM(botToken, appData, nextStatus, reviewer));
+        if (interaction.type === 5 && action === "wl_reject_modal" && appId) {
+            const reason = String(
+                interaction.data?.components?.[0]?.components?.[0]?.value || ""
+            ).trim() || "Không đạt yêu cầu";
+
+            return processApplicationDecision({
+                appId,
+                nextStatus: "rejected",
+                reason,
+                reviewer,
+                interaction,
+                res,
+            });
         }
-
-        if (sideEffects.length > 0) {
-            await Promise.allSettled(sideEffects);
-        }
-
-        const oldEmbed = interaction.message?.embeds?.[0] || {};
-        const statusText = nextStatus === "approved"
-            ? `✅ ĐÃ DUYỆT bởi <@${reviewer?.id}>`
-            : `❌ ĐÃ TỪ CHỐI bởi <@${reviewer?.id}>`;
-
-        const updatedFields = (oldEmbed.fields || []).map((f) =>
-            f.name === "Trạng thái" ? { ...f, value: statusText } : f
-        );
 
         return res.status(200).json({
-            type: 7,
-            data: {
-                embeds: [
-                    {
-                        ...oldEmbed,
-                        color: nextStatus === "approved" ? 0x10b981 : 0xef4444,
-                        fields: updatedFields,
-                    },
-                ],
-                components: [],
-            },
+            type: 4,
+            data: { content: "⚠️ Action không hợp lệ.", flags: 64 },
         });
     }
 
