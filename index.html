@@ -298,7 +298,59 @@
 <body class="bg-dark-900 text-white font-sans antialiased selection:bg-white selection:text-black overflow-x-hidden">
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-24 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Floating Support Assistant Widget -->
+    <div id="ai-support-widget" class="fixed bottom-6 right-6 z-40">
+        <div id="ai-chat-panel" class="hidden mb-3 w-[360px] max-w-[calc(100vw-2rem)] h-[500px] max-h-[75vh] rounded-2xl bg-dark-900 border border-white/20 shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-4 py-3.5 bg-dark-950 border-b border-white/10 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-white text-black flex items-center justify-center shrink-0">
+                        <i data-lucide="headset" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-white truncate">Trợ lý hỗ trợ</span>
+                            <span class="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-[10px] font-mono text-neutral-300">Grand RP</span>
+                        </div>
+                        <p class="text-[11px] text-neutral-400 truncate">Giải đáp luật RP, Whitelist &amp; vào game</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleAiChat(false)" class="w-8 h-8 rounded-lg bg-dark-850 hover:bg-dark-800 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white transition-colors" aria-label="Đóng trợ lý hỗ trợ">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm">
+                <div class="flex items-start gap-2.5">
+                    <div class="w-6 h-6 rounded-lg bg-white text-black flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="bg-dark-800 border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-neutral-200 leading-relaxed">
+                        Xin chào! Tôi là <strong>Trợ lý hỗ trợ Grand Roleplay</strong>. Bạn có thể hỏi tôi về luật RP (RDM, VDM, MG, PG, NVL...), quy trình đăng ký Whitelist hoặc cách vào server.
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-3 pb-2 flex flex-wrap gap-1.5">
+                <button type="button" onclick="askAiQuickPrompt('Luật RDM và VDM là gì?')" class="px-2.5 py-1 rounded-lg bg-dark-850 hover:bg-dark-800 border border-white/10 text-[11px] text-neutral-300 hover:text-white transition-colors">Luật RDM / VDM?</button>
+                <button type="button" onclick="askAiQuickPrompt('Cách đăng ký Whitelist như thế nào?')" class="px-2.5 py-1 rounded-lg bg-dark-850 hover:bg-dark-800 border border-white/10 text-[11px] text-neutral-300 hover:text-white transition-colors">Cách nộp Whitelist?</button>
+                <button type="button" onclick="askAiQuickPrompt('Cần chuẩn bị gì để vào server FiveM?')" class="px-2.5 py-1 rounded-lg bg-dark-850 hover:bg-dark-800 border border-white/10 text-[11px] text-neutral-300 hover:text-white transition-colors">Cách vào game?</button>
+            </div>
+
+            <form id="ai-chat-form" onsubmit="handleAiChatSubmit(event)" class="p-3 bg-dark-950 border-t border-white/10 flex items-center gap-2">
+                <input id="ai-chat-input" type="text" placeholder="Nhập câu hỏi cần hỗ trợ..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-xs sm:text-sm text-white placeholder-neutral-500 outline-none transition-colors">
+                <button id="ai-chat-send-btn" type="submit" class="px-3.5 py-2.5 rounded-xl bg-white text-black hover:bg-neutral-200 disabled:opacity-50 font-bold text-xs uppercase tracking-wider transition-colors inline-flex items-center justify-center shrink-0">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+
+        <button id="ai-chat-launcher" type="button" onclick="toggleAiChat()" class="ml-auto px-4 py-3 rounded-full bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider shadow-2xl glow-white flex items-center gap-2 transition-all">
+            <i data-lucide="headset" class="w-4 h-4"></i>
+            <span>Trợ lý hỗ trợ</span>
+        </button>
+    </div>
 
     <!-- =====================================================================
          1. NAVBAR (THANH ĐIỀU HƯỚNG KIỂU MỚI - TRẮNG ĐEN TỐI GIẢN)
@@ -1294,61 +1346,73 @@
         ================================================================ -->
         <div id="view-rules" class="page-view py-14 sm:py-20 bg-dark-950 min-h-[75vh]">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center gap-3 mb-3">
-                    <span class="w-7 h-[2px] bg-white"></span>
-                    <span class="text-xs font-bold uppercase tracking-[0.24em] text-neutral-400">LUẬT LỆ MÁY CHỦ</span>
-                </div>
-                <h1 class="font-display italic font-bold text-4xl sm:text-6xl uppercase tracking-tight text-white mb-4">
-                    BỘ LUẬT <span class="text-white underline decoration-white/30 underline-offset-8">GRAND RP</span>
-                </h1>
-                <p class="text-sm sm:text-base text-neutral-400 max-w-2xl leading-relaxed mb-6">
-                    Mọi quy định đều áp dụng cho tất cả người chơi và cần được nắm rõ trước khi tham gia máy chủ. Chọn một nhóm luật để đọc chi tiết.
-                </p>
-
-                <div class="flex flex-wrap items-center gap-3 mb-8">
-                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-dark-800 border border-white/15 text-xs font-semibold text-neutral-200">
-                        <i data-lucide="book-open" class="w-3.5 h-3.5 text-white"></i>
-                        <span>6 nhóm luật cốt lõi</span>
-                    </span>
-                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-dark-800 border border-white/15 text-xs font-semibold text-neutral-200">
-                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-white"></i>
-                        <span>Cập nhật lần cuối: 29/11/2026</span>
-                    </span>
-                </div>
-
-                <div class="max-w-2xl mb-3">
-                    <div class="relative">
-                        <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-                        <input id="rules-search-input" type="text" oninput="renderRulesHub()" placeholder="Tìm nhóm luật hoặc nội dung (RDM, VDM, MG, PG, NVL)..." class="w-full pl-11 pr-12 py-3.5 rounded-xl bg-dark-800 border border-white/15 focus:border-white text-sm text-white placeholder-neutral-500 outline-none transition-colors">
-                        <span class="px-2 py-0.5 rounded bg-dark-900 border border-white/15 text-[11px] font-mono text-neutral-400 absolute right-3.5 top-1/2 -translate-y-1/2">/</span>
-                    </div>
-                </div>
-                <p class="text-xs text-neutral-500 mb-5">
-                    Nhấn <kbd class="px-1.5 py-0.5 rounded bg-dark-800 border border-white/15 font-mono text-neutral-300">/</kbd> để tìm nhanh, <kbd class="px-1.5 py-0.5 rounded bg-dark-800 border border-white/15 font-mono text-neutral-300">Esc</kbd> để xoá.
-                </p>
-
-                <div class="mb-12">
-                    <button type="button" onclick="navigateToView('guide')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-300 hover:text-white transition-colors group">
-                        <span>Mới tham gia? Bắt đầu với</span>
-                        <span class="underline underline-offset-4 text-white">Hướng dẫn vào game Grand Roleplay</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
-                    </button>
-                </div>
-
-                <div id="rules-groups-container" class="space-y-10"></div>
-
-                <div id="rule-detail-panel" class="hidden mt-12 rounded-2xl bg-dark-800 border border-white/25 p-6 sm:p-8 shadow-2xl">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-white/10">
-                        <div>
-                            <span id="detail-group-code" class="text-xs font-mono uppercase tracking-widest text-neutral-400">NHÓM 01</span>
-                            <h2 id="detail-group-title" class="font-display italic font-bold text-2xl sm:text-3xl uppercase text-white mt-1"></h2>
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-8 border-b border-white/10">
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-7 h-[2px] bg-white"></span>
+                            <span class="text-xs font-bold uppercase tracking-[0.24em] text-neutral-400">LUẬT LỆ MÁY CHỦ</span>
                         </div>
-                        <button type="button" onclick="closeRuleDetail()" class="self-start sm:self-center px-4 py-2 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
-                            <i data-lucide="x" class="w-4 h-4"></i>
-                            <span>Đóng chi tiết</span>
-                        </button>
+                        <h1 class="font-display italic font-bold text-4xl sm:text-6xl uppercase tracking-tight text-white mb-4">
+                            BỘ LUẬT <span class="text-white underline decoration-white/30 underline-offset-8">GRAND RP</span>
+                        </h1>
+                        <p class="text-sm sm:text-base text-neutral-400 max-w-2xl leading-relaxed">
+                            Mọi quy định đều áp dụng cho tất cả người chơi và cần được nắm rõ trước khi tham gia máy chủ. Tìm nhanh theo từ khóa hoặc chọn nhóm luật bên dưới.
+                        </p>
                     </div>
-                    <div id="detail-articles-list" class="space-y-4"></div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <span id="rules-stats-badge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-dark-800 border border-white/15 text-xs font-semibold text-neutral-200">
+                            <i data-lucide="book-open" class="w-3.5 h-3.5 text-white"></i>
+                            <span>6 nhóm luật</span>
+                        </span>
+                        <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-dark-800 border border-white/15 text-xs font-semibold text-neutral-200">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-white"></i>
+                            <span>Cập nhật: 29/11/2026</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Search + Filter Bar -->
+                <div class="bg-dark-850 border border-white/15 rounded-2xl p-4 sm:p-5 mb-8 space-y-4">
+                    <div class="flex flex-col md:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                            <input id="rules-search-input" type="text" oninput="renderRulesHub()" placeholder="Tìm điều luật, mã luật hoặc từ khóa (RDM, VDM, MG, PG, NVL, combat log)..." class="w-full pl-11 pr-14 py-3.5 rounded-xl bg-dark-950 border border-white/15 focus:border-white text-sm text-white placeholder-neutral-500 outline-none transition-colors">
+                            <span class="px-2 py-0.5 rounded bg-dark-800 border border-white/15 text-[11px] font-mono text-neutral-400 absolute right-3.5 top-1/2 -translate-y-1/2">/</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <button type="button" id="rules-toggle-all-btn" onclick="toggleAllRuleGroups()" class="px-4 py-3.5 rounded-xl bg-dark-900 hover:bg-dark-750 border border-white/15 text-xs font-bold uppercase tracking-wider text-neutral-200 transition-colors inline-flex items-center gap-2">
+                                <i data-lucide="chevrons-down-up" class="w-4 h-4"></i>
+                                <span>Mở tất cả</span>
+                            </button>
+                            <button type="button" onclick="navigateToView('guide')" class="px-4 py-3.5 rounded-xl bg-white text-black hover:bg-neutral-200 text-xs font-bold uppercase tracking-wider transition-colors inline-flex items-center gap-2">
+                                <span>Hướng dẫn vào game</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <div id="rules-section-pills" class="flex flex-wrap items-center gap-2"></div>
+                        <p class="text-[11px] text-neutral-500">
+                            Nhấn <kbd class="px-1.5 py-0.5 rounded bg-dark-900 border border-white/15 font-mono text-neutral-300">/</kbd> để tìm nhanh • <kbd class="px-1.5 py-0.5 rounded bg-dark-900 border border-white/15 font-mono text-neutral-300">Esc</kbd> để xóa
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Split Reader Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-[270px_1fr] gap-6 items-start">
+                    <!-- Sticky Index Sidebar -->
+                    <aside class="lg:sticky lg:top-24 bg-dark-850 border border-white/15 rounded-2xl p-4 space-y-2">
+                        <div class="px-2 pb-2 mb-1 border-b border-white/10 flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">MỤC LỤC BỘ LUẬT</span>
+                            <span id="rules-sidebar-count" class="text-[11px] font-mono text-neutral-500"></span>
+                        </div>
+                        <div id="rules-sidebar-nav" class="space-y-1.5"></div>
+                    </aside>
+
+                    <!-- Accordion Rules Content -->
+                    <div id="rules-groups-container" class="space-y-4"></div>
                 </div>
             </div>
         </div>
@@ -1370,10 +1434,10 @@
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 mb-5">
-                    <button type="button" onclick="handleDiscordLoginClick()" class="px-6 py-3.5 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider transition-all glow-white-hover inline-flex items-center gap-2">
+                    <a href="https://discord.gg/ER37dNat3u" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider transition-all glow-white-hover inline-flex items-center gap-2">
                         <span>VÀO DISCORD & XÁC THỰC</span>
                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                    </button>
+                    </a>
                     <button type="button" onclick="showToast('Đang mở video hướng dẫn cài đặt FiveM & Voice Chat cho Grand RP.')" class="px-5 py-3.5 rounded-xl bg-dark-800 hover:bg-dark-750 border border-white/20 text-white font-semibold text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2">
                         <i data-lucide="play-circle" class="w-4 h-4"></i>
                         <span>XEM VIDEO HƯỚNG DẪN</span>
@@ -1422,10 +1486,10 @@
                                 <strong class="text-white">Discord:</strong> Bắt buộc bật 2FA/xác thực tài khoản để đồng bộ role công dân tự động.
                             </p>
                         </div>
-                        <button type="button" onclick="handleDiscordLoginClick()" class="w-full py-3 px-4 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
+                        <a href="https://discord.gg/ER37dNat3u" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
                             <span>THAM GIA DISCORD</span>
                             <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                        </button>
+                        </a>
                     </div>
 
                     <div class="guide-step-card bg-dark-800 border border-white/15 rounded-2xl p-6 flex flex-col justify-between transition-all" data-step="2">
@@ -1814,7 +1878,7 @@
                     <h3 class="font-display italic font-bold text-sm uppercase tracking-[0.18em] text-white mb-4">
                         KẾT NỐI
                     </h3>
-                    <a href="https://discord.gg/P5DfgAEvzX" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-xl bg-white hover:bg-neutral-200 text-black font-bold text-xs uppercase tracking-wider transition-all glow-white-hover flex items-center justify-center gap-2">
+                    <a href="https://discord.gg/ER37dNat3u" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-5 rounded-xl bg-white hover:bg-neutral-200 text-black font-bold text-xs uppercase tracking-wider transition-all glow-white-hover flex items-center justify-center gap-2">
                         <i data-lucide="external-link" class="w-4 h-4"></i>
                         <span>THAM GIA DISCORD</span>
                     </a>
@@ -2544,66 +2608,170 @@
             navigateToView('whitelist');
         }
 
+        let activeRulesSection = 'ALL';
+        const expandedRuleGroupIds = new Set(RULE_GROUPS.length > 0 ? [RULE_GROUPS[0].id] : []);
+
+        function highlightRuleText(text, query) {
+            const safe = escHtml(text);
+            if (!query) return safe;
+            const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(${escapedQuery})`, 'gi');
+            return safe.replace(regex, '<mark class="bg-white text-black px-1 rounded font-semibold">$1</mark>');
+        }
+
+        function setRulesSectionFilter(sectionName) {
+            activeRulesSection = sectionName;
+            renderRulesHub();
+        }
+
+        function toggleRuleGroup(groupId) {
+            if (expandedRuleGroupIds.has(groupId)) {
+                expandedRuleGroupIds.delete(groupId);
+            } else {
+                expandedRuleGroupIds.add(groupId);
+            }
+            renderRulesHub();
+        }
+
+        function toggleAllRuleGroups() {
+            const allExpanded = RULE_GROUPS.every(g => expandedRuleGroupIds.has(g.id));
+            if (allExpanded) {
+                expandedRuleGroupIds.clear();
+            } else {
+                RULE_GROUPS.forEach(g => expandedRuleGroupIds.add(g.id));
+            }
+            renderRulesHub();
+        }
+
         function renderRulesHub() {
             const container = document.getElementById('rules-groups-container');
+            const sidebarNav = document.getElementById('rules-sidebar-nav');
+            const pillsContainer = document.getElementById('rules-section-pills');
+            const statsBadge = document.getElementById('rules-stats-badge');
+            const sidebarCount = document.getElementById('rules-sidebar-count');
+            const toggleAllBtn = document.getElementById('rules-toggle-all-btn');
             const input = document.getElementById('rules-search-input');
             if (!container) return;
 
-            const query = (input ? input.value : '').trim().toLowerCase();
+            const query = (input ? input.value : '').trim();
+            const lowerQuery = query.toLowerCase();
+
+            const allSections = ['ALL', ...new Set(RULE_GROUPS.map(g => g.section))];
+            if (pillsContainer) {
+                pillsContainer.innerHTML = allSections.map(sec => {
+                    const isActive = activeRulesSection === sec;
+                    const label = sec === 'ALL' ? 'TẤT CẢ' : sec;
+                    return `
+                        <button type="button" onclick="setRulesSectionFilter('${escHtml(sec)}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors ${isActive ? 'bg-white text-black' : 'bg-dark-900 border border-white/10 text-neutral-300 hover:text-white hover:border-white/30'}">
+                            ${escHtml(label)}
+                        </button>
+                    `;
+                }).join('');
+            }
 
             const filtered = RULE_GROUPS.filter(group => {
-                if (!query) return true;
-                const matchGroup = group.title.toLowerCase().includes(query) ||
-                                   group.summary.toLowerCase().includes(query) ||
-                                   group.section.toLowerCase().includes(query);
+                if (activeRulesSection !== 'ALL' && group.section !== activeRulesSection) return false;
+                if (!lowerQuery) return true;
+                const matchGroup = group.title.toLowerCase().includes(lowerQuery) ||
+                                   group.summary.toLowerCase().includes(lowerQuery) ||
+                                   group.section.toLowerCase().includes(lowerQuery) ||
+                                   group.code.toLowerCase().includes(lowerQuery);
                 const matchArticle = group.articles.some(art =>
-                    art.title.toLowerCase().includes(query) || art.points.join(' ').toLowerCase().includes(query)
+                    art.code.toLowerCase().includes(lowerQuery) ||
+                    art.title.toLowerCase().includes(lowerQuery) ||
+                    art.points.join(' ').toLowerCase().includes(lowerQuery)
                 );
                 return matchGroup || matchArticle;
             });
 
+            const totalArticles = filtered.reduce((sum, g) => sum + g.articles.length, 0);
+            if (statsBadge) {
+                statsBadge.innerHTML = `<i data-lucide="book-open" class="w-3.5 h-3.5 text-white"></i><span>${filtered.length} nhóm • ${totalArticles} điều luật</span>`;
+            }
+            if (sidebarCount) {
+                sidebarCount.textContent = `${filtered.length}/${RULE_GROUPS.length}`;
+            }
+            if (toggleAllBtn) {
+                const allExpanded = filtered.length > 0 && filtered.every(g => expandedRuleGroupIds.has(g.id));
+                toggleAllBtn.innerHTML = `<i data-lucide="${allExpanded ? 'chevrons-up' : 'chevrons-down-up'}" class="w-4 h-4"></i><span>${allExpanded ? 'Thu gọn' : 'Mở tất cả'}</span>`;
+            }
+
+            if (sidebarNav) {
+                if (filtered.length === 0) {
+                    sidebarNav.innerHTML = `<p class="px-2 py-3 text-xs text-neutral-500">Không có nhóm phù hợp.</p>`;
+                } else {
+                    sidebarNav.innerHTML = filtered.map(g => {
+                        const isOpen = Boolean(lowerQuery) || expandedRuleGroupIds.has(g.id);
+                        return `
+                            <button type="button" onclick="openRuleDetail('${g.id}')" class="w-full text-left px-3 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 ${isOpen ? 'bg-white/10 border-white/25 text-white' : 'bg-transparent border-transparent text-neutral-400 hover:bg-dark-900 hover:text-white'}">
+                                <div class="min-w-0">
+                                    <div class="text-[10px] font-mono uppercase tracking-widest text-neutral-400">${escHtml(g.code)}</div>
+                                    <div class="text-xs font-bold truncate">${escHtml(g.title)}</div>
+                                </div>
+                                <span class="px-1.5 py-0.5 rounded bg-dark-950 border border-white/10 text-[10px] font-mono text-neutral-300 shrink-0">${g.articles.length}</span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="rounded-2xl bg-dark-800 border border-white/15 p-10 text-center">
-                        <p class="text-sm text-neutral-300 font-semibold">Không tìm thấy điều luật nào khớp với "<span class="text-white">${query}</span>".</p>
+                    <div class="rounded-2xl bg-dark-850 border border-white/15 p-10 text-center">
+                        <p class="text-sm text-neutral-300 font-semibold">Không tìm thấy điều luật nào khớp với "<span class="text-white">${escHtml(query)}</span>".</p>
                         <button type="button" onclick="clearRulesSearch()" class="mt-4 px-4 py-2 rounded-xl bg-white text-black text-xs font-bold uppercase tracking-wider">
                             Xóa bộ lọc tìm kiếm
                         </button>
                     </div>
                 `;
+                lucide.createIcons();
                 return;
             }
 
-            const sections = [...new Set(filtered.map(g => g.section))];
-            container.innerHTML = sections.map(secName => {
-                const groupsInSec = filtered.filter(g => g.section === secName);
+            container.innerHTML = filtered.map(g => {
+                const matchingArticles = lowerQuery
+                    ? g.articles.filter(art =>
+                        art.code.toLowerCase().includes(lowerQuery) ||
+                        art.title.toLowerCase().includes(lowerQuery) ||
+                        art.points.join(' ').toLowerCase().includes(lowerQuery) ||
+                        g.title.toLowerCase().includes(lowerQuery) ||
+                        g.summary.toLowerCase().includes(lowerQuery)
+                    )
+                    : g.articles;
+                const isOpen = Boolean(lowerQuery) || expandedRuleGroupIds.has(g.id);
+
                 return `
-                    <div>
-                        <div class="flex items-center gap-3 pb-3 mb-5 border-b border-white/10">
-                            <span class="text-xs font-bold uppercase tracking-[0.22em] text-neutral-400">${secName}</span>
-                            <span class="text-xs font-mono text-neutral-500">${groupsInSec.length}</span>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            ${groupsInSec.map(g => `
-                                <div class="bg-dark-800 border border-white/15 hover:border-white rounded-2xl p-6 flex flex-col justify-between transition-all group">
-                                    <div>
-                                        <div class="flex items-center justify-between gap-2 mb-4">
-                                            <span class="text-xs font-mono font-bold tracking-widest text-neutral-400">${g.code}</span>
-                                            <span class="px-2.5 py-0.5 rounded bg-dark-900 border border-white/15 text-[11px] font-mono text-neutral-300">${g.countLabel}</span>
-                                        </div>
-                                        <h3 class="font-display italic font-bold text-xl sm:text-2xl uppercase text-white mb-2.5">${g.title}</h3>
-                                        <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">${g.summary}</p>
-                                    </div>
-                                    <div class="pt-5 mt-5 border-t border-white/10">
-                                        <button type="button" onclick="openRuleDetail('${g.id}')" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white group-hover:gap-3 transition-all">
-                                            <span>XEM CHI TIẾT</span>
-                                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                                        </button>
-                                    </div>
+                    <section id="rule-group-${g.id}" class="bg-dark-850 border ${isOpen ? 'border-white/30' : 'border-white/15 hover:border-white/30'} rounded-2xl overflow-hidden transition-colors">
+                        <button type="button" onclick="toggleRuleGroup('${g.id}')" class="w-full text-left p-5 sm:p-6 flex items-start justify-between gap-4 hover:bg-white/[0.02] transition-colors">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2 mb-2">
+                                    <span class="px-2 py-0.5 rounded bg-white text-black font-mono font-bold text-[10px] tracking-widest">${escHtml(g.code)}</span>
+                                    <span class="text-[11px] font-bold uppercase tracking-widest text-neutral-400">${escHtml(g.section)}</span>
+                                    <span class="px-2 py-0.5 rounded bg-dark-950 border border-white/15 text-[11px] font-mono text-neutral-300">${matchingArticles.length} điều</span>
                                 </div>
-                            `).join('')}
-                        </div>
-                    </div>
+                                <h3 class="font-display italic font-bold text-xl sm:text-2xl uppercase text-white">${highlightRuleText(g.title, query)}</h3>
+                                <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed mt-1.5">${highlightRuleText(g.summary, query)}</p>
+                            </div>
+                            <span class="w-9 h-9 rounded-xl bg-dark-950 border border-white/15 flex items-center justify-center text-white shrink-0 mt-1">
+                                <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                            </span>
+                        </button>
+                        ${isOpen ? `
+                            <div class="px-5 sm:px-6 pb-6 pt-2 border-t border-white/10 space-y-3">
+                                ${matchingArticles.map(art => `
+                                    <div class="bg-dark-950 border border-white/10 rounded-xl p-4 sm:p-5">
+                                        <div class="flex flex-wrap items-center gap-2.5 mb-2.5">
+                                            <span class="px-2 py-0.5 rounded bg-white text-black font-mono font-bold text-[11px]">${highlightRuleText(art.code, query)}</span>
+                                            <h4 class="font-bold text-sm sm:text-base text-white">${highlightRuleText(art.title, query)}</h4>
+                                        </div>
+                                        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-neutral-300 leading-relaxed marker:text-neutral-500">
+                                            ${art.points.map(p => `<li>${highlightRuleText(p, query)}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </section>
                 `;
             }).join('');
 
@@ -2611,35 +2779,23 @@
         }
 
         function openRuleDetail(groupId) {
-            const group = RULE_GROUPS.find(g => g.id === groupId);
-            const panel = document.getElementById('rule-detail-panel');
-            if (!group || !panel) return;
-
-            document.getElementById('detail-group-code').textContent = `${group.code} • ${group.section}`;
-            document.getElementById('detail-group-title').textContent = group.title;
-            document.getElementById('detail-articles-list').innerHTML = group.articles.map(art => `
-                <div class="bg-dark-900 border border-white/10 rounded-xl p-5">
-                    <div class="flex items-center gap-2.5 mb-1.5">
-                        <span class="px-2 py-0.5 rounded bg-white text-black font-mono font-bold text-[11px]">${art.code}</span>
-                        <h4 class="font-bold text-sm sm:text-base text-white">${art.title}</h4>
-                    </div>
-                    <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-neutral-300 leading-relaxed marker:text-neutral-500">${art.points.map(p => `<li>${escHtml(p)}</li>`).join('')}</ul>
-                </div>
-            `).join('');
-
-            panel.classList.remove('hidden');
-            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            lucide.createIcons();
+            expandedRuleGroupIds.add(groupId);
+            renderRulesHub();
+            const target = document.getElementById(`rule-group-${groupId}`);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
 
         function closeRuleDetail() {
-            const panel = document.getElementById('rule-detail-panel');
-            if (panel) panel.classList.add('hidden');
+            expandedRuleGroupIds.clear();
+            renderRulesHub();
         }
 
         function clearRulesSearch() {
             const input = document.getElementById('rules-search-input');
             if (input) input.value = '';
+            activeRulesSection = 'ALL';
             renderRulesHub();
         }
 
@@ -3484,6 +3640,105 @@
                 return submittedApplication;
             } catch (_) {
                 return null;
+            }
+        }
+
+        const aiChatHistory = [];
+        let aiChatBusy = false;
+
+        function toggleAiChat(forceState) {
+            const panel = document.getElementById('ai-chat-panel');
+            const input = document.getElementById('ai-chat-input');
+            if (!panel) return;
+            const willOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !willOpen);
+            if (willOpen && input) {
+                setTimeout(() => input.focus(), 50);
+            }
+            lucide.createIcons();
+        }
+
+        function appendAiChatMessage(role, text, isLoading = false) {
+            const box = document.getElementById('ai-chat-messages');
+            if (!box) return null;
+
+            const wrapper = document.createElement('div');
+            if (role === 'user') {
+                wrapper.className = 'flex justify-end';
+                wrapper.innerHTML = `<div class="max-w-[82%] bg-white text-black rounded-2xl rounded-tr-sm px-3.5 py-2.5 font-medium leading-relaxed whitespace-pre-wrap">${escHtml(text)}</div>`;
+            } else {
+                wrapper.className = 'flex items-start gap-2.5';
+                wrapper.innerHTML = `
+                    <div class="w-6 h-6 rounded-lg bg-white text-black flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="max-w-[85%] bg-dark-800 border border-white/10 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-neutral-200 leading-relaxed whitespace-pre-wrap ${isLoading ? 'animate-pulse text-neutral-400' : ''}">${escHtml(text)}</div>
+                `;
+            }
+
+            box.appendChild(wrapper);
+            box.scrollTop = box.scrollHeight;
+            lucide.createIcons();
+            return wrapper;
+        }
+
+        function askAiQuickPrompt(promptText) {
+            const input = document.getElementById('ai-chat-input');
+            if (!input || aiChatBusy) return;
+            input.value = promptText;
+            handleAiChatSubmit(new Event('submit'));
+        }
+
+        async function handleAiChatSubmit(event) {
+            event.preventDefault();
+            if (aiChatBusy) return;
+
+            const input = document.getElementById('ai-chat-input');
+            const sendBtn = document.getElementById('ai-chat-send-btn');
+            if (!input) return;
+
+            const message = input.value.trim();
+            if (!message) return;
+
+            input.value = '';
+            appendAiChatMessage('user', message);
+
+            aiChatBusy = true;
+            if (sendBtn) sendBtn.disabled = true;
+            const loadingNode = appendAiChatMessage('model', 'Đang suy nghĩ...', true);
+
+            try {
+                const res = await fetch('/api/ai-assistant', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message,
+                        history: aiChatHistory.slice(-8),
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (loadingNode) loadingNode.remove();
+
+                if (!res.ok || !data.reply) {
+                    appendAiChatMessage('model', data.error || 'Không thể kết nối tới Trợ lý hỗ trợ lúc này.');
+                } else {
+                    aiChatHistory.push({ role: 'user', text: message });
+                    aiChatHistory.push({ role: 'model', text: data.reply });
+                    appendAiChatMessage('model', data.reply);
+                }
+            } catch (_) {
+                if (loadingNode) loadingNode.remove();
+                const isLocalFile = window.location.protocol === 'file:';
+                appendAiChatMessage(
+                    'model',
+                    isLocalFile
+                        ? 'Bạn đang mở giao diện ở chế độ file local. Khi chạy qua Vercel có cấu hình khóa API, Trợ lý hỗ trợ sẽ trả lời trực tiếp.'
+                        : 'Lỗi kết nối tới máy chủ hỗ trợ. Vui lòng thử lại sau.'
+                );
+            } finally {
+                aiChatBusy = false;
+                if (sendBtn) sendBtn.disabled = false;
+                input.focus();
             }
         }
 
