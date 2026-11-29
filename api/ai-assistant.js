@@ -85,26 +85,34 @@ export default async function handler(req, res) {
             parts: [{ text: message }],
         });
 
-        const aiRes = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    systemInstruction: {
-                        parts: [{ text: SYSTEM_PROMPT }],
-                    },
-                    contents,
-                    generationConfig: {
-                        temperature: 0.4,
-                        maxOutputTokens: 700,
-                    },
-                }),
-            }
-        );
+        const models = ["gemini-3.8-flash", "gemini-3.8-flash-lite"];
+        let aiRes = null;
+        let data = null;
 
-        const data = await aiRes.json();
-        if (!aiRes.ok) {
+        for (const modelName of models) {
+            aiRes = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        systemInstruction: {
+                            parts: [{ text: SYSTEM_PROMPT }],
+                        },
+                        contents,
+                        generationConfig: {
+                            temperature: 0.4,
+                            maxOutputTokens: 700,
+                        },
+                    }),
+                }
+            );
+            data = await aiRes.json();
+            if (aiRes.ok) break;
+            if (aiRes.status !== 429 && aiRes.status !== 503) break;
+        }
+
+        if (!aiRes?.ok) {
             return res.status(502).json({
                 error: data?.error?.message || "Hệ thống trợ lý tạm thời bận, vui lòng thử lại.",
             });
