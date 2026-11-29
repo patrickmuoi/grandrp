@@ -85,7 +85,7 @@ export default async function handler(req, res) {
             parts: [{ text: message }],
         });
 
-        const models = ["gemini-3.8-flash", "gemini-3.8-flash-lite"];
+        const models = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-flash-latest"];
         let aiRes = null;
         let data = null;
 
@@ -109,7 +109,7 @@ export default async function handler(req, res) {
             );
             data = await aiRes.json();
             if (aiRes.ok) break;
-            if (aiRes.status !== 429 && aiRes.status !== 503) break;
+            if (aiRes.status !== 429 && aiRes.status !== 503 && aiRes.status !== 404) break;
         }
 
         if (!aiRes?.ok) {
