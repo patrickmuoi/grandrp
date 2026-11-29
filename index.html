@@ -2459,7 +2459,15 @@
             }
         });
 
+        function isUserAlreadyWhitelisted() {
+            return Boolean(submittedApplication && String(submittedApplication.status || '').toLowerCase() === 'approved');
+        }
+
         function switchWhitelistSubmode(mode) {
+            if (mode === 'create' && isUserAlreadyWhitelisted()) {
+                showToast('Tài khoản của bạn đã được duyệt Whitelist, không thể tạo đơn mới.');
+                mode = 'status';
+            }
             whitelistSubmode = mode;
             const formWrapper = document.getElementById('whitelist-form-wrapper');
             const statusPanel = document.getElementById('whitelist-status-panel');
@@ -2809,6 +2817,10 @@
         }
 
         function updateUIAuthState() {
+            const tabCreateBtn = document.getElementById('tab-btn-create');
+            if (tabCreateBtn) {
+                tabCreateBtn.classList.toggle('hidden', isUserAlreadyWhitelisted());
+            }
             const navOut = document.getElementById('nav-logged-out');
             const navIn = document.getElementById('nav-logged-in');
             const mobNavOut = document.getElementById('mobile-nav-logged-out');
@@ -2923,6 +2935,12 @@
                 return;
             }
 
+            if (isUserAlreadyWhitelisted()) {
+                showToast('Tài khoản của bạn đã được duyệt Whitelist, không thể tạo đơn mới.');
+                switchWhitelistSubmode('status');
+                return;
+            }
+
             const birthYearVal = parseInt(document.getElementById('birth-year').value, 10);
             const steamUrlVal = document.getElementById('steam-url').value.trim();
             const charNameVal = document.getElementById('char-name').value.trim();
@@ -3015,6 +3033,11 @@
                     const respData = await resp.json().catch(() => ({}));
                     if (resp.ok && respData.application) {
                         submittedApplication = normalizeApplicationRecord(respData.application, currentUser);
+                    } else if (resp.status === 409 || respData.code === 'ALREADY_WHITELISTED') {
+                        showToast(respData.error || 'Tài khoản của bạn đã được duyệt Whitelist, không thể tạo đơn mới.');
+                        await syncApplicationFromDatabase(currentUser.id);
+                        switchWhitelistSubmode('status');
+                        return;
                     } else {
                         showToast('Không thể lưu đơn lên máy chủ, đang hiển thị bản sao cục bộ.');
                     }

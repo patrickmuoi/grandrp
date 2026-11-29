@@ -44,6 +44,19 @@ export default async function handler(req, res) {
             return res.status(400).json({ error: "Thiếu thông tin bắt buộc trong đơn đăng ký." });
         }
 
+        const checkUrl = `${supabaseUrl}/rest/v1/whitelist_applications?discord_id=eq.${encodeURIComponent(String(body.discord_id))}&status=eq.approved&select=id,code&limit=1`;
+        const checkRes = await fetch(checkUrl, { headers: sbHeaders });
+        if (checkRes.ok) {
+            const approvedRows = await checkRes.json();
+            if (Array.isArray(approvedRows) && approvedRows.length > 0) {
+                return res.status(409).json({
+                    error: "Tài khoản Discord của bạn đã được duyệt Whitelist, không thể tạo đơn mới.",
+                    code: "ALREADY_WHITELISTED",
+                    existing_code: approvedRows[0].code,
+                });
+            }
+        }
+
         const payload = {
             code: body.code,
             discord_id: String(body.discord_id),
