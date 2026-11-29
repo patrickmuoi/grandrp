@@ -85,31 +85,37 @@ export default async function handler(req, res) {
             parts: [{ text: message }],
         });
 
-        const models = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-flash-latest"];
+        const models = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite"];
         let aiRes = null;
         let data = null;
 
         for (const modelName of models) {
-            aiRes = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        systemInstruction: {
-                            parts: [{ text: SYSTEM_PROMPT }],
-                        },
-                        contents,
-                        generationConfig: {
-                            temperature: 0.4,
-                            maxOutputTokens: 700,
-                        },
-                    }),
-                }
-            );
-            data = await aiRes.json();
-            if (aiRes.ok) break;
-            if (aiRes.status !== 429 && aiRes.status !== 503 && aiRes.status !== 404) break;
+            try {
+                aiRes = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        signal: AbortSignal.timeout(4500),
+                        body: JSON.stringify({
+                            systemInstruction: {
+                                parts: [{ text: SYSTEM_PROMPT }],
+                            },
+                            contents,
+                            generationConfig: {
+                                temperature: 0.3,
+                                maxOutputTokens: 350,
+                                thinkingConfig: { thinkingBudget: 0 },
+                            },
+                        }),
+                    }
+                );
+                data = await aiRes.json();
+                if (aiRes.ok) break;
+                if (aiRes.status !== 429 && aiRes.status !== 503 && aiRes.status !== 404) break;
+            } catch (fetchErr) {
+                data = { error: { message: fetchErr?.message || "Timeout khi gọi trợ lý." } };
+            }
         }
 
         if (!aiRes?.ok) {
