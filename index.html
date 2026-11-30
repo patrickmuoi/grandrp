@@ -1680,78 +1680,11 @@
                     <button type="button" data-event-filter="all" onclick="filterEvents('all')" class="event-filter-btn px-4 py-2 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-wider">
                         Tất cả sự kiện
                     </button>
-                    <button type="button" data-event-filter="street-race" onclick="filterEvents('street-race')" class="event-filter-btn px-4 py-2 rounded-xl bg-dark-800 hover:bg-dark-750 border border-white/15 text-neutral-300 hover:text-white font-semibold text-xs uppercase tracking-wider">
-                        Đua xe & Tốc độ
-                    </button>
-                    <button type="button" data-event-filter="heist-week" onclick="filterEvents('heist-week')" class="event-filter-btn px-4 py-2 rounded-xl bg-dark-800 hover:bg-dark-750 border border-white/15 text-neutral-300 hover:text-white font-semibold text-xs uppercase tracking-wider">
-                        Cốt truyện & Thế giới ngầm
-                    </button>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="event-card bg-dark-800 border border-white/15 hover:border-white rounded-2xl overflow-hidden flex flex-col justify-between transition-all" data-category="street-race">
-                        <div>
-                            <div class="relative h-48 bg-dark-900 border-b border-white/10">
-                                <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Vinewood Night Drift" onerror="this.style.display='none'" class="w-full h-full object-cover grayscale contrast-125 opacity-55">
-                                <span class="absolute top-4 left-4 px-2.5 py-1 rounded bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-extrabold uppercase tracking-wider">HOT</span>
-                                <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/15 text-[11px] font-mono text-neutral-200">20:00 • TỐI NAY</span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="font-display italic font-bold text-2xl uppercase text-white mb-2">Vinewood Night Drift Cup</h3>
-                                <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                                    Giải đua drift đêm qua các cung đường đèo Vinewood với sự giám sát an ninh từ LSPD và phần thưởng độc quyền.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="px-6 pb-6">
-                            <button type="button" onclick="showToast('Đã đăng ký nhận thông báo cho sự kiện Vinewood Night Drift Cup.')" class="w-full py-3 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider">
-                                ĐĂNG KÝ THAM DỰ
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="event-card bg-dark-800 border border-white/15 hover:border-white rounded-2xl overflow-hidden flex flex-col justify-between transition-all" data-category="heist-week">
-                        <div>
-                            <div class="relative h-48 bg-dark-900 border-b border-white/10">
-                                <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80" alt="Pacific Bank Heist Arc" onerror="this.style.display='none'" class="w-full h-full object-cover grayscale contrast-125 opacity-55">
-                                <span class="absolute top-4 left-4 px-2.5 py-1 rounded bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-extrabold uppercase tracking-wider">HOT</span>
-                                <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/15 text-[11px] font-mono text-neutral-200">CUỐI TUẦN</span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="font-display italic font-bold text-2xl uppercase text-white mb-2">Chiến Dịch Pacific Vault</h3>
-                                <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                                    Chuỗi kịch bản nhập vai đối đầu giữa các tổ chức ngầm và lực lượng đặc nhiệm SWAT với luật thương lượng chặt chẽ.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="px-6 pb-6">
-                            <button type="button" onclick="navigateToView('rules')" class="w-full py-3 rounded-xl bg-dark-900 hover:bg-white hover:text-black border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition-colors">
-                                XEM LUẬT SỰ KIỆN
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="event-card bg-dark-800 border border-white/15 hover:border-white rounded-2xl overflow-hidden flex flex-col justify-between transition-all" data-category="street-race">
-                        <div>
-                            <div class="relative h-48 bg-dark-900 border-b border-white/10">
-                                <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80" alt="Citizen Expo" onerror="this.style.display='none'" class="w-full h-full object-cover grayscale contrast-125 opacity-55">
-                                <span class="absolute top-4 left-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">CỘNG ĐỒNG</span>
-                                <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/15 text-[11px] font-mono text-neutral-200">THỨ BẢY</span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="font-display italic font-bold text-2xl uppercase text-white mb-2">Hội Chợ Khởi Nghiệp Los Santos</h3>
-                                <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                                    Ngày hội giao lưu doanh nghiệp, tuyển dụng nhân sự IC và trưng bày xe độ dành cho công dân toàn thành phố.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="px-6 pb-6">
-                            <button type="button" onclick="navigateToView('home')" class="w-full py-3 rounded-xl bg-dark-900 hover:bg-white hover:text-black border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition-colors">
-                                ĐĂNG KÝ WHITELIST
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <p class="text-sm sm:text-base text-neutral-400 max-w-2xl leading-relaxed">
+                    Hiện chưa có sự kiện mới.
+                </p>
             </div>
         </div>
 
