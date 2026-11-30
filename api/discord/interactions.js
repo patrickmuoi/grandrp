@@ -137,25 +137,34 @@ async function processApplicationDecision({ appId, nextStatus, reason = "", revi
     const botToken = process.env.DISCORD_BOT_TOKEN;
     const sideEffects = [];
 
-    if (
-        nextStatus === "approved" &&
-        appData?.discord_id &&
-        botToken &&
-        process.env.DISCORD_GUILD_ID &&
-        process.env.DISCORD_WHITELIST_ROLE_ID
-    ) {
-        sideEffects.push(
-            fetch(
-                `https://discord.com/api/v10/guilds/${process.env.DISCORD_GUILD_ID}/members/${appData.discord_id}/roles/${process.env.DISCORD_WHITELIST_ROLE_ID}`,
-                {
-                    method: "PUT",
-                    headers: {
-                        Authorization: `Bot ${botToken}`,
-                        "X-Audit-Log-Reason": `Approved whitelist ${appData.code}`,
-                    },
-                }
-            ).catch((err) => console.error("Discord role assign error:", err))
-        );
+    if (nextStatus === "approved" && appData?.discord_id && botToken && process.env.DISCORD_GUILD_ID) {
+        const roleIds = [];
+
+        if (process.env.DISCORD_WHITELIST_ROLE_ID) {
+            roleIds.push(process.env.DISCORD_WHITELIST_ROLE_ID);
+        }
+
+        if (
+            String(appData.real_gender || "").trim().toLowerCase() === "nữ" &&
+            process.env.DISCORD_FEMALE_ROLE_ID
+        ) {
+            roleIds.push(process.env.DISCORD_FEMALE_ROLE_ID);
+        }
+
+        for (const roleId of roleIds) {
+            sideEffects.push(
+                fetch(
+                    `https://discord.com/api/v10/guilds/${process.env.DISCORD_GUILD_ID}/members/${appData.discord_id}/roles/${roleId}`,
+                    {
+                        method: "PUT",
+                        headers: {
+                            Authorization: `Bot ${botToken}`,
+                            "X-Audit-Log-Reason": `Approved whitelist ${appData.code}`,
+                        },
+                    }
+                ).catch((err) => console.error(`Discord role assign error (${roleId}):`, err))
+            );
+        }
     }
 
     if (appData?.discord_id && botToken) {
