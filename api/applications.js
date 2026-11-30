@@ -44,15 +44,42 @@ export default async function handler(req, res) {
             return res.status(400).json({ error: "Thiếu thông tin bắt buộc trong đơn đăng ký." });
         }
 
-        const checkUrl = `${supabaseUrl}/rest/v1/whitelist_applications?discord_id=eq.${encodeURIComponent(String(body.discord_id))}&status=eq.approved&select=id,code&limit=1`;
-        const checkRes = await fetch(checkUrl, { headers: sbHeaders });
-        if (checkRes.ok) {
-            const approvedRows = await checkRes.json();
-            if (Array.isArray(approvedRows) && approvedRows.length > 0) {
-                return res.status(409).json({
-                    error: "Tài khoản Discord của bạn đã được duyệt Whitelist, không thể tạo đơn mới.",
-                    code: "ALREADY_WHITELISTED",
-                    existing_code: approvedRows[0].code,
+        const latestUrl = `${supabaseUrl}/rest/v1/whitelist_applications?discord_id=eq.${encodeURIComponent(String(body.discord_id))}&order=created_at.desc&limit=1`;
+        const latestRes = await fetch(latestUrl, { headers: sbHeaders });
+        if (!latestRes.ok) {
+            const latestError = await latestRes.json().catch(() => ({}));
+            return res.status(500).json({ error: "Không thể kiểm tra trạng thái đơn đăng ký.", details: latestError });
+        }
+        const latestRows = await latestRes.json();
+        const latestApplication = Array.isArray(latestRows) ? latestRows[0] : null;
+
+        if (latestApplication?.status === "approved") {
+            return res.status(409).json({
+                error: "Tài khoản Discord của bạn đã được duyệt Whitelist, không thể tạo đơn mới.",
+                code: "ALREADY_WHITELISTED",
+                existing_code: latestApplication.code,
+            });
+        }
+
+        if (latestApplication?.status === "pending") {
+            return res.status(409).json({
+                error: "Đơn đăng ký của bạn đang chờ xét duyệt.",
+                code: "APPLICATION_PENDING",
+                existing_code: latestApplication.code,
+            });
+        }
+
+        if (latestApplication?.status === "rejected") {
+            const rejectedAt = new Date(latestApplication.reviewed_at || latestApplication.created_at);
+            const cooldownEnd = new Date(rejectedAt.getTime() + 30 * 60 * 1000);
+            const now = new Date();
+
+            if (!isNaN(rejectedAt.getTime()) && now < cooldownEnd) {
+                return res.status(429).json({
+                    error: "Đơn của bạn vừa bị từ chối. Vui lòng đợi hết thời gian cooldown.",
+                    code: "APPLICATION_COOLDOWN",
+                    retry_at: cooldownEnd.toISOString(),
+                    remaining_seconds: Math.ceil((cooldownEnd.getTime() - now.getTime()) / 1000),
                 });
             }
         }
