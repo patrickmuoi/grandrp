@@ -6,9 +6,11 @@ create table if not exists public.whitelist_applications (
     discord_id text not null,
     discord_username text not null,
     real_name text,
+    real_gender text not null default 'Khác',
     birth_year integer not null,
     steam_url text not null,
     char_name text not null,
+    char_gender text,
     char_dob text,
     char_origin text not null,
     rp_exp text not null,
@@ -22,6 +24,10 @@ create table if not exists public.whitelist_applications (
     reviewed_at timestamptz,
     created_at timestamptz not null default now()
 );
+
+alter table public.whitelist_applications
+    add column if not exists char_gender text,
+    add column if not exists real_gender text not null default 'Khác';
 
 create index if not exists idx_whitelist_apps_discord_created
     on public.whitelist_applications (discord_id, created_at desc);
