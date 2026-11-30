@@ -247,10 +247,10 @@
         /* Multi-View Page Switching & Active Nav Styling */
         .page-view {
             display: none;
-            animation: pageFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .page-view.is-active {
             display: block;
+            animation: pageFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
         }
         @keyframes pageFadeIn {
             from {
@@ -262,10 +262,65 @@
                 transform: translateY(0);
             }
         }
+        .liquid-nav-track {
+            position: absolute;
+            z-index: 0;
+            margin: 0;
+            pointer-events: none;
+            opacity: 0;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            border-radius: 999px;
+            background:
+                linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.055));
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.2),
+                inset 0 -8px 18px rgba(255, 255, 255, 0.035),
+                0 8px 22px rgba(0, 0, 0, 0.24);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            transition:
+                left 0.68s cubic-bezier(0.34, 1.56, 0.64, 1),
+                top 0.68s cubic-bezier(0.34, 1.56, 0.64, 1),
+                width 0.68s cubic-bezier(0.34, 1.56, 0.64, 1),
+                height 0.68s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.2s ease,
+                border-radius 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .liquid-nav-track.is-visible {
+            opacity: 1;
+        }
+        #main-nav,
+        #mobile-menu {
+            position: relative;
+        }
+        .nav-item-btn {
+            position: relative;
+            z-index: 1;
+            border-radius: 12px;
+            transition:
+                color 0.3s ease,
+                transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .nav-item-btn:hover {
+            transform: scale(1.025);
+        }
         .nav-item-btn.is-active {
             color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .mobile-link {
+            position: relative;
+            z-index: 1;
+            border-radius: 14px;
+            transition:
+                color 0.3s ease,
+                transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.3s ease;
+        }
+        .mobile-link:hover {
+            transform: translateX(4px);
+        }
+        .mobile-link.is-active {
+            color: #ffffff;
         }
         .dropdown-panel {
             opacity: 0;
@@ -389,23 +444,24 @@
                 </div>
 
                 <!-- Center / Right Nav Items -->
-                <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5">
-                    <button type="button" data-nav="home" onclick="navigateToView('home')" class="nav-item-btn is-active px-3 py-2 rounded-lg border border-transparent text-xs font-bold uppercase tracking-wider text-neutral-300 hover:text-white hover:bg-white/5 transition-all">
+                <nav id="main-nav" class="hidden lg:flex items-center gap-1 xl:gap-1.5">
+                    <span id="desktop-nav-indicator" class="liquid-nav-track" aria-hidden="true"></span>
+                    <button type="button" data-nav="home" onclick="navigateToView('home')" class="nav-item-btn is-active px-3 py-2 rounded-lg border border-transparent text-xs font-bold uppercase tracking-wider text-neutral-300 hover:text-white transition-all">
                         TRANG CHỦ
                     </button>
-                    <button type="button" data-nav="rules" onclick="navigateToView('rules')" class="nav-item-btn px-3 py-2 rounded-lg border border-transparent text-xs font-bold uppercase tracking-wider text-neutral-300 hover:text-white hover:bg-white/5 transition-all">
+                    <button type="button" data-nav="rules" onclick="navigateToView('rules')" class="nav-item-btn px-3 py-2 rounded-lg border border-transparent text-xs font-bold uppercase tracking-wider text-neutral-300 hover:text-white transition-all">
                         LUẬT LỆ
                     </button>
-                    <button type="button" data-nav="guide" onclick="navigateToView('guide')" class="nav-item-btn px-3 py-2 rounded-lg border border-transparent text-xs font-bold uppercase tracking-wider text-neutral-300 hover:text-white hover:bg-white/5 transition-all">
+                    <button type="button" data-nav="guide" onclick="navigateToView('guide')" class="nav-item-btn px-3 py-2 rounded-lg border border-transparent text-xs font-bold uppercase tracking-wider text-neutral-300 hover:text-white transition-all">
                         HƯỚNG DẪN
                     </button>
-                    <button type="button" data-nav="server-info" onclick="navigateToView('server-info')" class="nav-item-btn px-3 py-2 rounded-lg border border-transparent text-xs font-bold uppercase tracking-wider text-neutral-300 hover:text-white hover:bg-white/5 transition-all">
+                    <button type="button" data-nav="server-info" onclick="navigateToView('server-info')" class="nav-item-btn px-3 py-2 rounded-lg border border-transparent text-xs font-bold uppercase tracking-wider text-neutral-300 hover:text-white transition-all">
                         THÔNG TIN MÁY CHỦ
                     </button>
 
                     <!-- SỰ KIỆN Dropdown (with HOT Pill) -->
                     <div class="relative dropdown-wrap">
-                        <button type="button" data-nav="events" onclick="navigateToView('events')" class="nav-item-btn relative px-3 py-2 rounded-lg border border-transparent text-xs font-bold uppercase tracking-wider text-neutral-300 hover:text-white hover:bg-white/5 transition-all inline-flex items-center gap-1.5">
+                        <button type="button" data-nav="events" onclick="navigateToView('events')" class="nav-item-btn relative px-3 py-2 rounded-lg border border-transparent text-xs font-bold uppercase tracking-wider text-neutral-300 hover:text-white transition-all inline-flex items-center gap-1.5">
                             <span class="absolute -top-2 right-1 px-1.5 py-0.5 rounded bg-gradient-to-r from-orange-500 to-red-500 text-white text-[9px] font-extrabold tracking-widest uppercase shadow">
                                 HOT
                             </span>
@@ -521,23 +577,24 @@
                 </span>
             </div>
 
-            <button type="button" onclick="navigateToView('home')" class="mobile-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-neutral-200 hover:text-white hover:bg-white/5 flex items-center justify-between">
+            <span id="mobile-nav-indicator" class="liquid-nav-track" aria-hidden="true"></span>
+            <button type="button" data-nav="home" onclick="navigateToView('home')" class="mobile-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-neutral-200 hover:text-white flex items-center justify-between">
                 <span>TRANG CHỦ</span>
                 <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-500"></i>
             </button>
-            <button type="button" onclick="navigateToView('rules')" class="mobile-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-neutral-200 hover:text-white hover:bg-white/5 flex items-center justify-between">
+            <button type="button" data-nav="rules" onclick="navigateToView('rules')" class="mobile-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-neutral-200 hover:text-white flex items-center justify-between">
                 <span>LUẬT LỆ</span>
                 <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-500"></i>
             </button>
-            <button type="button" onclick="navigateToView('guide')" class="mobile-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-neutral-200 hover:text-white hover:bg-white/5 flex items-center justify-between">
+            <button type="button" data-nav="guide" onclick="navigateToView('guide')" class="mobile-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-neutral-200 hover:text-white flex items-center justify-between">
                 <span>HƯỚNG DẪN</span>
                 <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-500"></i>
             </button>
-            <button type="button" onclick="navigateToView('server-info')" class="mobile-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-neutral-200 hover:text-white hover:bg-white/5 flex items-center justify-between">
+            <button type="button" data-nav="server-info" onclick="navigateToView('server-info')" class="mobile-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-neutral-200 hover:text-white flex items-center justify-between">
                 <span>THÔNG TIN MÁY CHỦ</span>
                 <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-500"></i>
             </button>
-            <button type="button" onclick="navigateToView('events')" class="mobile-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-neutral-200 hover:text-white hover:bg-white/5 flex items-center justify-between">
+            <button type="button" data-nav="events" onclick="navigateToView('events')" class="mobile-link w-full text-left px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider text-neutral-200 hover:text-white flex items-center justify-between">
                 <span class="flex items-center gap-2">
                     <span>SỰ KIỆN</span>
                     <span class="px-1.5 py-0.5 rounded bg-gradient-to-r from-orange-500 to-red-500 text-white text-[9px] font-extrabold">HOT</span>
@@ -2719,6 +2776,10 @@
                 const navKey = btn.getAttribute('data-nav');
                 btn.classList.toggle('is-active', navKey === targetView);
             });
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.classList.toggle('is-active', link.getAttribute('data-nav') === targetView);
+            });
+            moveLiquidNavIndicator(targetView);
 
             if (targetView === 'events' && subFilter) {
                 filterEvents(subFilter);
@@ -2733,6 +2794,40 @@
                 }, 120);
             }
         }
+
+        function positionLiquidNavIndicator(indicator, container, target) {
+            if (!indicator || !container || !target || container.offsetParent === null) {
+                if (indicator) indicator.classList.remove('is-visible');
+                return;
+            }
+
+            const containerRect = container.getBoundingClientRect();
+            const targetRect = target.getBoundingClientRect();
+            indicator.style.left = `${targetRect.left - containerRect.left}px`;
+            indicator.style.top = `${targetRect.top - containerRect.top}px`;
+            indicator.style.width = `${targetRect.width}px`;
+            indicator.style.height = `${targetRect.height}px`;
+            indicator.style.borderRadius = `${Math.min(14, targetRect.height / 2)}px`;
+            indicator.classList.add('is-visible');
+        }
+
+        function moveLiquidNavIndicator(viewName) {
+            const desktopNav = document.getElementById('main-nav');
+            const desktopIndicator = document.getElementById('desktop-nav-indicator');
+            const desktopTarget = desktopNav
+                ? desktopNav.querySelector(`[data-nav="${viewName}"]`)
+                : null;
+            positionLiquidNavIndicator(desktopIndicator, desktopNav, desktopTarget);
+
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileIndicator = document.getElementById('mobile-nav-indicator');
+            const mobileTarget = mobileMenu
+                ? mobileMenu.querySelector(`[data-nav="${viewName}"]`)
+                : null;
+            positionLiquidNavIndicator(mobileIndicator, mobileMenu, mobileTarget);
+        }
+
+        requestAnimationFrame(() => moveLiquidNavIndicator('home'));
 
         function toggleAvatarDropdown(event) {
             if (event) event.stopPropagation();
@@ -3163,7 +3258,11 @@
         const mobileMenu = document.getElementById('mobile-menu');
         mobileMenuBtn.addEventListener('click', () => {
             mobileMenu.classList.toggle('hidden');
+            if (!mobileMenu.classList.contains('hidden')) {
+                requestAnimationFrame(() => moveLiquidNavIndicator(currentView));
+            }
         });
+        window.addEventListener('resize', () => moveLiquidNavIndicator(currentView));
         document.querySelectorAll('.mobile-link').forEach(link => {
             link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
         });
