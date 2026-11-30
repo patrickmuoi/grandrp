@@ -1116,13 +1116,25 @@
                                 <p id="steam-error" class="hidden text-xs text-red-400 mt-1.5">Vui lòng nhập đúng định dạng liên kết Steam Community (https://steamcommunity.com/...).</p>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                                 <div>
                                     <label for="char-name" class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2">
                                         Tên Nhân Vật In-Game <span class="text-white">*</span>
                                     </label>
                                     <input type="text" id="char-name" required placeholder="Ví dụ: Marcus Vance" class="w-full px-4 py-3 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-white text-sm outline-none transition-colors">
                                     <span class="text-[11px] text-neutral-500 mt-1 block">Định dạng Họ & Tên tiếng Anh</span>
+                                </div>
+
+                                <div>
+                                    <label for="char-gender" class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2">
+                                        Giới tính nhân vật <span class="text-white">*</span>
+                                    </label>
+                                    <select id="char-gender" required class="w-full px-4 py-3 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-white text-sm outline-none transition-colors">
+                                        <option value="" selected disabled>Chọn giới tính</option>
+                                        <option value="Nam">Nam</option>
+                                        <option value="Nữ">Nữ</option>
+                                        <option value="Khác">Khác</option>
+                                    </select>
                                 </div>
 
                                 <div>
@@ -1225,17 +1237,6 @@
                                     </label>
                                 </div>
                             </div>
-
-                            <div class="pt-2 space-y-4">
-                                <div class="flex items-center justify-between flex-wrap gap-2">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">Câu hỏi ngẫu nhiên</span>
-                                    <button type="button" onclick="renderRandomWhitelistQuestions()" class="text-xs text-neutral-300 hover:text-white underline underline-offset-4">
-                                        Đổi bộ câu hỏi
-                                    </button>
-                                </div>
-                                <div id="random-whitelist-questions" class="space-y-4"></div>
-                                <p id="random-question-error" class="hidden text-xs text-red-400">Vui lòng trả lời đầy đủ các câu hỏi ngẫu nhiên.</p>
-                            </div>
                         </div>
 
                         <div class="pt-6 border-t border-white/10 space-y-6">
@@ -1298,6 +1299,10 @@
                                     <span id="receipt-discord" class="font-mono text-sm text-white">trieuvy_rp#0001</span>
                                 </div>
                                 <div class="bg-dark-900/70 border border-white/10 rounded-xl p-4">
+                                    <span class="text-[11px] uppercase tracking-wider text-neutral-500 block mb-1">Giới tính nhân vật</span>
+                                    <span id="receipt-char-gender" class="text-sm text-white font-medium">Nam</span>
+                                </div>
+                                <div class="bg-dark-900/70 border border-white/10 rounded-xl p-4">
                                     <span class="text-[11px] uppercase tracking-wider text-neutral-500 block mb-1">Kinh nghiệm RP</span>
                                     <span id="receipt-exp" class="text-sm text-white font-medium">Trên 1 năm</span>
                                 </div>
@@ -1325,7 +1330,6 @@
                                     <span class="text-xs text-neutral-500 block">Câu 3 (Trắc nghiệm RDM):</span>
                                     <p id="receipt-q3-text" class="text-neutral-200 mt-1 font-semibold"></p>
                                 </div>
-                                <div id="receipt-random-questions" class="space-y-3"></div>
                             </div>
 
                             <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1446,14 +1450,14 @@
                 </p>
 
                 <div class="flex flex-wrap items-center gap-4 mb-5">
-                    <a href="https://discord.gg/QNZPDyHyqk" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider transition-all glow-white-hover inline-flex items-center gap-2">
+                    <a href="https://discord.gg/ER37dNat3u" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider transition-all glow-white-hover inline-flex items-center gap-2">
                         <span>VÀO DISCORD & XÁC THỰC</span>
                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
                     </a>
-                    <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="px-5 py-3.5 rounded-xl bg-dark-800 hover:bg-dark-750 border border-white/20 text-white font-semibold text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2">
+                    <button type="button" onclick="showToast('Đang mở video hướng dẫn cài đặt FiveM & Voice Chat cho Grand RP.')" class="px-5 py-3.5 rounded-xl bg-dark-800 hover:bg-dark-750 border border-white/20 text-white font-semibold text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-2">
                         <i data-lucide="play-circle" class="w-4 h-4"></i>
                         <span>XEM VIDEO HƯỚNG DẪN</span>
-                    </a>
+                    </button>
                 </div>
 
                 <p class="text-xs text-neutral-400 mb-14">
@@ -1498,7 +1502,7 @@
                                 <strong class="text-white">Discord:</strong> Bắt buộc bật 2FA/xác thực tài khoản để đồng bộ role công dân tự động.
                             </p>
                         </div>
-                        <a href="https://discord.gg/Bb86Ftw8vW" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
+                        <a href="https://discord.gg/ER37dNat3u" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
                             <span>THAM GIA DISCORD</span>
                             <i data-lucide="chevron-right" class="w-4 h-4"></i>
                         </a>
@@ -1598,15 +1602,15 @@
                         <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">NGƯỜI ONLINE CÙNG LÚC</div>
                     </div>
                     <div class="bg-dark-800 border border-white/15 rounded-2xl p-6 text-center">
-                        <div class="font-display font-bold text-3xl sm:text-4xl text-white mb-1.5">300</div>
+                        <div class="font-display font-bold text-3xl sm:text-4xl text-white mb-1.5">14.820</div>
                         <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">THÀNH VIÊN DISCORD</div>
                     </div>
                     <div class="bg-dark-800 border border-white/15 rounded-2xl p-6 text-center">
-                        <div class="font-display font-bold text-3xl sm:text-4xl text-white mb-1.5">???</div>
+                        <div class="font-display font-bold text-3xl sm:text-4xl text-white mb-1.5">11.490</div>
                         <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">ĐƠN WHITELIST</div>
                     </div>
                     <div class="bg-dark-800 border border-white/15 rounded-2xl p-6 text-center">
-                        <div class="font-display font-bold text-3xl sm:text-4xl text-white mb-1.5">2026</div>
+                        <div class="font-display font-bold text-3xl sm:text-4xl text-white mb-1.5">2025</div>
                         <div class="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-400">THÀNH LẬP</div>
                     </div>
                 </div>
@@ -1623,7 +1627,7 @@
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm text-neutral-300 leading-relaxed">
                             <p>
-                                Grand Roleplay bắt đầu từ một thành phố hào nhoáng đã hoàn thiện. Mọi thứ khởi nguồn từ thành phố <strong class="text-white">Los Santos</strong> nhộn nhịp, nơi những cư dân đầu tiên đặt nền móng cho cuộc sống mới giữa một thành phố còn nhiều thử thách.
+                                Grand Roleplay không bắt đầu từ một thành phố hào nhoáng hay một thế giới đã hoàn thiện. Mọi thứ khởi nguồn từ vùng sa mạc <strong class="text-white">Sandy Shores</strong> hoang vắng, nơi những cư dân đầu tiên đặt nền móng cho cuộc sống mới giữa một vùng đất còn nhiều thử thách.
                             </p>
                             <p>
                                 Theo thời gian, từng doanh nghiệp, công việc, tổ chức hợp pháp và thế giới ngầm được vận hành bởi chính cộng đồng. Ngày nay, <strong class="text-white">GRAND RP</strong> là nơi mỗi công dân góp phần viết nên lịch sử và tương lai của thành phố.
@@ -1680,11 +1684,78 @@
                     <button type="button" data-event-filter="all" onclick="filterEvents('all')" class="event-filter-btn px-4 py-2 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-wider">
                         Tất cả sự kiện
                     </button>
+                    <button type="button" data-event-filter="street-race" onclick="filterEvents('street-race')" class="event-filter-btn px-4 py-2 rounded-xl bg-dark-800 hover:bg-dark-750 border border-white/15 text-neutral-300 hover:text-white font-semibold text-xs uppercase tracking-wider">
+                        Đua xe & Tốc độ
+                    </button>
+                    <button type="button" data-event-filter="heist-week" onclick="filterEvents('heist-week')" class="event-filter-btn px-4 py-2 rounded-xl bg-dark-800 hover:bg-dark-750 border border-white/15 text-neutral-300 hover:text-white font-semibold text-xs uppercase tracking-wider">
+                        Cốt truyện & Thế giới ngầm
+                    </button>
                 </div>
 
-                <p class="text-sm sm:text-base text-neutral-400 max-w-2xl leading-relaxed">
-                    Hiện chưa có sự kiện mới.
-                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="event-card bg-dark-800 border border-white/15 hover:border-white rounded-2xl overflow-hidden flex flex-col justify-between transition-all" data-category="street-race">
+                        <div>
+                            <div class="relative h-48 bg-dark-900 border-b border-white/10">
+                                <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Vinewood Night Drift" onerror="this.style.display='none'" class="w-full h-full object-cover grayscale contrast-125 opacity-55">
+                                <span class="absolute top-4 left-4 px-2.5 py-1 rounded bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-extrabold uppercase tracking-wider">HOT</span>
+                                <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/15 text-[11px] font-mono text-neutral-200">20:00 • TỐI NAY</span>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display italic font-bold text-2xl uppercase text-white mb-2">Vinewood Night Drift Cup</h3>
+                                <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+                                    Giải đua drift đêm qua các cung đường đèo Vinewood với sự giám sát an ninh từ LSPD và phần thưởng độc quyền.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-6">
+                            <button type="button" onclick="showToast('Đã đăng ký nhận thông báo cho sự kiện Vinewood Night Drift Cup.')" class="w-full py-3 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider">
+                                ĐĂNG KÝ THAM DỰ
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="event-card bg-dark-800 border border-white/15 hover:border-white rounded-2xl overflow-hidden flex flex-col justify-between transition-all" data-category="heist-week">
+                        <div>
+                            <div class="relative h-48 bg-dark-900 border-b border-white/10">
+                                <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80" alt="Pacific Bank Heist Arc" onerror="this.style.display='none'" class="w-full h-full object-cover grayscale contrast-125 opacity-55">
+                                <span class="absolute top-4 left-4 px-2.5 py-1 rounded bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-extrabold uppercase tracking-wider">HOT</span>
+                                <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/15 text-[11px] font-mono text-neutral-200">CUỐI TUẦN</span>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display italic font-bold text-2xl uppercase text-white mb-2">Chiến Dịch Pacific Vault</h3>
+                                <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+                                    Chuỗi kịch bản nhập vai đối đầu giữa các tổ chức ngầm và lực lượng đặc nhiệm SWAT với luật thương lượng chặt chẽ.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-6">
+                            <button type="button" onclick="navigateToView('rules')" class="w-full py-3 rounded-xl bg-dark-900 hover:bg-white hover:text-black border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition-colors">
+                                XEM LUẬT SỰ KIỆN
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="event-card bg-dark-800 border border-white/15 hover:border-white rounded-2xl overflow-hidden flex flex-col justify-between transition-all" data-category="street-race">
+                        <div>
+                            <div class="relative h-48 bg-dark-900 border-b border-white/10">
+                                <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80" alt="Citizen Expo" onerror="this.style.display='none'" class="w-full h-full object-cover grayscale contrast-125 opacity-55">
+                                <span class="absolute top-4 left-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">CỘNG ĐỒNG</span>
+                                <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/15 text-[11px] font-mono text-neutral-200">THỨ BẢY</span>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display italic font-bold text-2xl uppercase text-white mb-2">Hội Chợ Khởi Nghiệp Los Santos</h3>
+                                <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+                                    Ngày hội giao lưu doanh nghiệp, tuyển dụng nhân sự IC và trưng bày xe độ dành cho công dân toàn thành phố.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-6">
+                            <button type="button" onclick="navigateToView('home')" class="w-full py-3 rounded-xl bg-dark-900 hover:bg-white hover:text-black border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition-colors">
+                                ĐĂNG KÝ WHITELIST
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1716,7 +1787,7 @@
                     </button>
 
                     <div class="flex items-center gap-2.5">
-                        <a href="https://discord.gg/Bb86Ftw8vW" target="_blank" rel="noopener noreferrer" aria-label="Discord" class="w-10 h-10 rounded-xl bg-dark-800 hover:bg-white text-neutral-300 hover:text-black border border-white/15 hover:border-white flex items-center justify-center transition-all">
+                        <a href="https://discord.com" target="_blank" rel="noopener noreferrer" aria-label="Discord" class="w-10 h-10 rounded-xl bg-dark-800 hover:bg-white text-neutral-300 hover:text-black border border-white/15 hover:border-white flex items-center justify-center transition-all">
                             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
                             </svg>
@@ -1805,7 +1876,7 @@
                         </div>
                         <div class="py-2.5 flex items-center justify-between gap-4">
                             <dt class="uppercase tracking-wider text-neutral-400 font-semibold">NGƯỜI CHƠI</dt>
-                            <dd class="font-mono font-bold text-emerald-400">0 online</dd>
+                            <dd class="font-mono font-bold text-emerald-400">153 online</dd>
                         </div>
                         <div class="py-2.5 flex items-center justify-between gap-4">
                             <dt class="uppercase tracking-wider text-neutral-400 font-semibold">FRAMEWORK</dt>
@@ -1896,7 +1967,7 @@
                 <div class="text-center mb-5">
                     <p class="text-xs text-neutral-400">Ứng dụng bên ngoài</p>
                     <h4 class="font-bold text-lg text-white">Grand Roleplay Portal</h4>
-                    <p class="text-xs text-neutral-400 mt-0.5">Client ID: <code class="text-neutral-200">1576576248136601810</code></p>
+                    <p class="text-xs text-neutral-400 mt-0.5">Client ID: <code class="text-neutral-200">1576519592417820762</code></p>
                 </div>
 
                 <div class="mb-5 bg-dark-900 border border-white/10 rounded-xl p-3.5">
@@ -2494,7 +2565,6 @@
                 tabStatus.className = 'px-4 py-2 rounded-lg text-neutral-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-colors';
                 eyebrow.textContent = 'TẠO ĐƠN ĐĂNG KÝ';
                 title.textContent = 'TẠO ĐƠN ĐĂNG KÝ WHITELIST';
-                renderRandomWhitelistQuestions();
             } else {
                 formWrapper.classList.add('hidden');
                 statusPanel.classList.remove('hidden');
@@ -3028,43 +3098,6 @@
             });
         }
 
-        const RANDOM_WHITELIST_QUESTIONS = [
-            'Nếu bạn gặp một người lạ và nhân vật của bạn không tin tưởng họ, bạn sẽ xử lý cuộc đối thoại như thế nào để tránh phản ứng quá đột ngột?',
-            'Khi nhân vật của bạn bị cảnh sát dừng xe nhưng không hiểu rõ lý do, bạn nên làm gì để giữ vai trò nhập vai và tuân thủ luật server?',
-            'Bạn đang ở trong một vụ bắt cóc RP. Hãy mô tả cách nhân vật thể hiện cảm xúc, sợ hãi và tìm cơ hội thoát mà vẫn giữ Fair RP.',
-            'Nếu một thành viên trong tổ chức của bạn muốn vi phạm luật server để đạt mục tiêu, bạn sẽ ứng xử ra sao?',
-            'Nhân vật của bạn vô tình gây ra tai nạn giao thông. Hãy mô tả các bước nhập vai phù hợp sau khi tai nạn xảy ra.',
-            'Khi đang tham gia một cuộc giao dịch mua bán, đối phương đột ngột quay súng về phía bạn. Bạn sẽ ưu tiên điều gì theo quy tắc NVL?',
-            'Bạn thấy một người chơi khác mắc kênh chat /voice không rõ. Bạn nên xử lý bằng nhân vật, bằng lệnh report hay bằng cách nào?',
-            'Kể một tình huống bạn từng gặp trong RP và cách bạn tránh Metagaming hoặc Powergaming.'
-        ];
-
-        let currentRandomWhitelistQuestions = [];
-
-        function renderRandomWhitelistQuestions() {
-            const container = document.getElementById('random-whitelist-questions');
-            if (!container) return;
-
-            const shuffled = [...RANDOM_WHITELIST_QUESTIONS];
-            for (let i = shuffled.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-            }
-            currentRandomWhitelistQuestions = shuffled.slice(0, 3);
-            container.innerHTML = currentRandomWhitelistQuestions.map((question, index) => `
-                <div>
-                    <label for="random-question-${index}" class="block text-sm font-semibold text-white mb-2">
-                        Câu ngẫu nhiên ${index + 1}: ${question} <span class="text-white">*</span>
-                    </label>
-                    <textarea id="random-question-${index}" rows="3" required placeholder="Trình bày câu trả lời nhập vai của bạn..." class="w-full p-4 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-white text-sm leading-relaxed outline-none transition-colors"></textarea>
-                </div>
-            `).join('');
-
-            const error = document.getElementById('random-question-error');
-            if (error) error.classList.add('hidden');
-        }
-        renderRandomWhitelistQuestions();
-
         async function handleApplicationSubmit(event) {
             event.preventDefault();
 
@@ -3083,6 +3116,7 @@
             const birthYearVal = parseInt(document.getElementById('birth-year').value, 10);
             const steamUrlVal = document.getElementById('steam-url').value.trim();
             const charNameVal = document.getElementById('char-name').value.trim();
+            const charGenderVal = document.getElementById('char-gender').value;
             const charDobVal = document.getElementById('char-dob').value;
             const charOriginVal = document.getElementById('char-origin').value.trim();
             const rpExpVal = document.getElementById('rp-experience').value;
@@ -3091,10 +3125,6 @@
             const q2Val = document.getElementById('q2-nvl').value.trim();
             const q3Checked = document.querySelector('input[name="q3-rdm"]:checked');
             const pledgeChecked = document.getElementById('pledge-checkbox').checked;
-            const randomAnswers = currentRandomWhitelistQuestions.map((question, index) => ({
-                question,
-                answer: document.getElementById(`random-question-${index}`).value.trim()
-            }));
 
             let isValid = true;
 
@@ -3123,15 +3153,7 @@
                 backstoryError.classList.add('hidden');
             }
 
-            const randomQuestionError = document.getElementById('random-question-error');
-            if (randomAnswers.some(item => !item.answer)) {
-                randomQuestionError.classList.remove('hidden');
-                isValid = false;
-            } else {
-                randomQuestionError.classList.add('hidden');
-            }
-
-            if (!q3Checked || !pledgeChecked || !charNameVal || !charDobVal || !charOriginVal || !q1Val || !q2Val) {
+            if (!q3Checked || !pledgeChecked || !charNameVal || !charGenderVal || !charDobVal || !charOriginVal || !q1Val || !q2Val) {
                 isValid = false;
             }
 
@@ -3159,14 +3181,14 @@
                 birth_year: birthYearVal,
                 steam_url: steamUrlVal,
                 char_name: charNameVal,
+                char_gender: charGenderVal,
                 char_dob: charDobVal,
                 char_origin: charOriginVal,
                 rp_exp: rpExpVal,
                 backstory_text: backstoryVal,
                 q1: q1Val,
                 q2: q2Val,
-                q3_answer: q3Checked.value,
-                random_questions: randomAnswers
+                q3_answer: q3Checked.value
             };
 
             submittedApplication = normalizeApplicationRecord({
@@ -3551,6 +3573,7 @@
                 realName: rawApp.real_name || rawApp.realName || '',
                 birthYear: rawApp.birth_year || rawApp.birthYear || '',
                 charName: rawApp.char_name || rawApp.charName || '',
+                charGender: rawApp.char_gender || rawApp.charGender || '',
                 charDob: rawApp.char_dob || rawApp.charDob || '',
                 charOrigin: rawApp.char_origin || rawApp.charOrigin || '',
                 rpExp: rawApp.rp_exp || rawApp.rpExp || '',
@@ -3560,7 +3583,6 @@
                 q2: rawApp.q2 || '',
                 q3Answer: q3Code,
                 q3Label: rawApp.q3Label || Q3_ANSWER_LABELS[q3Code] || q3Code,
-                randomQuestions: rawApp.random_questions || rawApp.randomQuestions || [],
                 status: String(rawApp.status || 'pending').toLowerCase(),
                 reviewNote: rawApp.review_note || rawApp.reviewNote || '',
                 reviewedBy: rawApp.reviewed_by || rawApp.reviewedBy || '',
@@ -3610,6 +3632,7 @@
             document.getElementById('receipt-code').textContent = app.code;
             document.getElementById('receipt-timestamp').textContent = app.timestamp ? `Nộp lúc: ${app.timestamp}` : '';
             document.getElementById('receipt-char-name').textContent = app.charName;
+            document.getElementById('receipt-char-gender').textContent = app.charGender || 'Chưa khai báo';
             document.getElementById('receipt-discord').textContent = `${app.discordUsername} (${app.discordId})`;
             document.getElementById('receipt-exp').textContent = app.rpExp;
             document.getElementById('receipt-steam').textContent = app.steamUrl;
@@ -3618,23 +3641,6 @@
             document.getElementById('receipt-q1-text').textContent = app.q1;
             document.getElementById('receipt-q2-text').textContent = app.q2;
             document.getElementById('receipt-q3-text').textContent = app.q3Label;
-            const randomContainer = document.getElementById('receipt-random-questions');
-            if (randomContainer) {
-                randomContainer.replaceChildren();
-                const items = Array.isArray(app.randomQuestions) ? app.randomQuestions : [];
-                items.forEach((item, index) => {
-                    if (!item || !item.question) return;
-                    const wrapper = document.createElement('div');
-                    const question = document.createElement('span');
-                    question.className = 'text-xs text-neutral-500 block';
-                    question.textContent = `Câu hỏi ngẫu nhiên ${index + 1}: ${item.question}`;
-                    const answer = document.createElement('p');
-                    answer.className = 'text-neutral-200 mt-1 leading-relaxed';
-                    answer.textContent = item.answer || '';
-                    wrapper.append(question, answer);
-                    randomContainer.appendChild(wrapper);
-                });
-            }
         }
 
         async function syncApplicationFromDatabase(discordId) {
