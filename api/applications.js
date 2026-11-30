@@ -44,36 +44,40 @@ export default async function handler(req, res) {
             return res.status(400).json({ error: "Thiếu thông tin bắt buộc trong đơn đăng ký." });
         }
 
-        const checkUrl = `${supabaseUrl}/rest/v1/whitelist_applications?discord_id=eq.${encodeURIComponent(String(body.discord_id))}&status=eq.approved&select=id,code&limit=1`;
-        const checkRes = await fetch(checkUrl, { headers: sbHeaders });
-        if (checkRes.ok) {
-            const approvedRows = await checkRes.json();
-            if (Array.isArray(approvedRows) && approvedRows.length > 0) {
-                return res.status(409).json({
-                    error: "Tài khoản Discord của bạn đã được duyệt Whitelist, không thể tạo đơn mới.",
-                    code: "ALREADY_WHITELISTED",
-                    existing_code: approvedRows[0].code,
-                });
-            }
-        }
+const existingUrl = `${supabaseUrl}/rest/v1/whitelist_applications?discord_id=eq.${encodeURIComponent(String(body.discord_id))}&status=in.(approved,pending)&select=id,code,status&limit=1`;
+const checkRes = await fetch(existingUrl, { headers: sbHeaders });
+if (checkRes.ok) {
+    const existingRows = await checkRes.json();
+    if (Array.isArray(existingRows) && existingRows.length > 0) {
+        const isApproved = existingRows[0].status === "approved";
+        return res.status(409).json({
+            error: isApproved
+                ? "Tài khoản Discord của bạn đã được duyệt Whitelist, không thể tạo đơn mới."
+                : "Bạn đang có một đơn Whitelist chờ xét duyệt, vui lòng đợi kết quả trước khi nộp đơn mới.",
+            code: isApproved ? "ALREADY_WHITELISTED" : "PENDING_EXISTS",
+            existing_code: existingRows[0].code,
+        });
+    }
+}
 
-        const payload = {
-            code: body.code,
-            discord_id: String(body.discord_id),
-            discord_username: String(body.discord_username),
-            real_name: body.real_name || null,
-            birth_year: Number(body.birth_year),
-            steam_url: String(body.steam_url),
-            char_name: String(body.char_name),
-            char_dob: String(body.char_dob),
-            char_origin: String(body.char_origin),
-            rp_exp: String(body.rp_exp),
-            backstory_text: String(body.backstory_text),
-            q1: String(body.q1),
-            q2: String(body.q2),
-            q3_answer: String(body.q3_answer),
-            status: "pending",
-        };
+const payload = {
+    code: body.code,
+    discord_id: String(body.discord_id),
+    discord_username: String(body.discord_username),
+    real_name: body.real_name || null,
+    birth_year: Number(body.birth_year),
+    steam_url: String(body.steam_url),
+    char_name: String(body.char_name),
+    char_dob: String(body.char_dob),
+    char_origin: String(body.char_origin),
+    rp_exp: String(body.rp_exp),
+    backstory_text: String(body.backstory_text),
+    q1: String(body.q1),
+    q2: String(body.q2),
+    q3_answer: String(body.q3_answer),
+    random_questions: Array.isArray(body.random_questions) ? body.random_questions : [],
+    status: "pending",
+};
 
         const insertRes = await fetch(`${supabaseUrl}/rest/v1/whitelist_applications`, {
             method: "POST",
