@@ -1249,6 +1249,19 @@
                                     </label>
                                 </div>
                             </div>
+
+                            <div class="pt-6 border-t border-white/10">
+                                <div class="flex items-center justify-between gap-3 mb-3">
+                                    <span class="block text-sm font-semibold text-white">
+                                        Câu hỏi ngẫu nhiên <span id="random-question-number" class="text-neutral-500 font-normal"></span> <span class="text-white">*</span>
+                                    </span>
+                                    <button type="button" onclick="selectRandomQuestion(true)" class="text-xs text-neutral-300 hover:text-white underline underline-offset-4">
+                                        Đổi câu hỏi
+                                    </button>
+                                </div>
+                                <p id="random-question-text" class="text-sm text-neutral-200 mb-3"></p>
+                                <div id="random-question-options" class="space-y-3"></div>
+                            </div>
                         </div>
 
                         <div class="pt-6 border-t border-white/10 space-y-6">
@@ -1345,6 +1358,11 @@
                                 <div>
                                     <span class="text-xs text-neutral-500 block">Câu 3 (Trắc nghiệm RDM):</span>
                                     <p id="receipt-q3-text" class="text-neutral-200 mt-1 font-semibold"></p>
+                                </div>
+                                <div>
+                                    <span class="text-xs text-neutral-500 block">Câu hỏi ngẫu nhiên:</span>
+                                    <p id="receipt-random-question-text" class="text-neutral-200 mt-1"></p>
+                                    <p id="receipt-random-answer-text" class="text-neutral-200 mt-1 font-semibold"></p>
                                 </div>
                             </div>
 
@@ -2581,6 +2599,7 @@
                 tabStatus.className = 'px-4 py-2 rounded-lg text-neutral-300 hover:text-white font-bold text-xs uppercase tracking-wider transition-colors';
                 eyebrow.textContent = 'TẠO ĐƠN ĐĂNG KÝ';
                 title.textContent = 'TẠO ĐƠN ĐĂNG KÝ WHITELIST';
+                selectRandomQuestion(false);
             } else {
                 formWrapper.classList.add('hidden');
                 statusPanel.classList.remove('hidden');
@@ -3141,7 +3160,14 @@
             const q1Val = document.getElementById('q1-mg-pg').value.trim();
             const q2Val = document.getElementById('q2-nvl').value.trim();
             const q3Checked = document.querySelector('input[name="q3-rdm"]:checked');
+            const randomAnswerChecked = document.querySelector('input[name="random-question-answer"]:checked');
             const pledgeChecked = document.getElementById('pledge-checkbox').checked;
+            const randomAnswerIndex = randomAnswerChecked
+                ? randomAnswerChecked.value.charCodeAt(0) - 65
+                : -1;
+            const randomAnswerText = randomAnswerIndex >= 0 && currentRandomQuestion
+                ? currentRandomQuestion.options[randomAnswerIndex]
+                : '';
 
             let isValid = true;
 
@@ -3170,7 +3196,7 @@
                 backstoryError.classList.add('hidden');
             }
 
-            if (!q3Checked || !pledgeChecked || !realGenderVal || !charNameVal || !charGenderVal || !charDobVal || !charOriginVal || !q1Val || !q2Val) {
+            if (!q3Checked || !randomAnswerChecked || !pledgeChecked || !realGenderVal || !charNameVal || !charGenderVal || !charDobVal || !charOriginVal || !q1Val || !q2Val) {
                 isValid = false;
             }
 
@@ -3206,7 +3232,10 @@
                 backstory_text: backstoryVal,
                 q1: q1Val,
                 q2: q2Val,
-                q3_answer: q3Checked.value
+                q3_answer: q3Checked.value,
+                random_question: currentRandomQuestion ? currentRandomQuestion.question : '',
+                random_answer: randomAnswerChecked ? randomAnswerChecked.value : '',
+                random_answer_text: randomAnswerText
             };
 
             submittedApplication = normalizeApplicationRecord({
@@ -3570,6 +3599,74 @@
             'C': 'C. Hai băng đảng tuyên chiến và hẹn đấu súng tại khu vực hoang vắng ngoài thành phố sau khi đã thương lượng bất thành.'
         };
 
+        const RANDOM_APPLICATION_QUESTIONS = [
+            {
+                question: 'Trong tình huống Roleplay, hành động nào sau đây được coi là đúng khi nhân vật của bạn bị bắt làm con tin?',
+                options: [
+                    'Giữ bình tĩnh, tuân thủ lời doạ dọa và không tìm cách thoát vai',
+                    'Dùng OOC để yêu cầu kẻ bắt cóc buông súng',
+                    'Mở cop radio và báo vị trí kẻ bắt cóc trong lúc bị dọa giết'
+                ],
+                answer: 'A'
+            },
+            {
+                question: 'Hành vi nào sau đây là Metagaming?',
+                options: [
+                    'Dùng thông tin nhân vật nghe được trong cuộc gọi IC',
+                    'Dùng thông tin từ livestream hoặc Discord để tìm nhân vật trong game',
+                    'Trau dồi kinh nghiệm nhân vật bằng việc giao tiếp IC'
+                ],
+                answer: 'B'
+            },
+            {
+                question: 'Hành động nào thể hiện đúng quy tắc Value of Life?',
+                options: [
+                    'Chạy thẳng vào đối phương có súng để bảo vệ tài sản',
+                    'Ngồi xe lao thẳng qua vụ xả súng để tỏ ra dũng cảm',
+                    'Tuân thủ mệnh lệnh khi tính mạng nhân vật đang bị đe dọa'
+                ],
+                answer: 'C'
+            },
+            {
+                question: 'Khi xảy ra tranh cãi ngoài vai, bạn nên làm gì?',
+                options: [
+                    'Tiếp tục tranh cãi và hành động ác ý trong game',
+                    'Chuyển nội dung sang kênh hỗ trợ và xử lý bằng quy trình OOC',
+                    'Trả thù nhân vật đối phương ngay lập tức'
+                ],
+                answer: 'B'
+            }
+        ];
+
+        let currentRandomQuestion = null;
+
+        function selectRandomQuestion(forceChange = false) {
+            const optionsContainer = document.getElementById('random-question-options');
+            if (!optionsContainer) return;
+
+            if (forceChange && currentRandomQuestion) {
+                const remaining = RANDOM_APPLICATION_QUESTIONS.filter(item => item !== currentRandomQuestion);
+                currentRandomQuestion = remaining[Math.floor(Math.random() * remaining.length)];
+            } else if (!currentRandomQuestion) {
+                currentRandomQuestion = RANDOM_APPLICATION_QUESTIONS[Math.floor(Math.random() * RANDOM_APPLICATION_QUESTIONS.length)];
+            }
+
+            document.getElementById('random-question-number').textContent = '';
+            document.getElementById('random-question-text').textContent = currentRandomQuestion.question;
+            optionsContainer.innerHTML = currentRandomQuestion.options.map((option, index) => {
+                const value = String.fromCharCode(65 + index);
+                return `
+                    <label class="block cursor-pointer">
+                        <input type="radio" name="random-question-answer" value="${value}" class="sr-only" required>
+                        <div class="radio-card p-4 rounded-xl bg-dark-900 border border-white/15 hover:border-white/40 transition-all flex items-start gap-3.5">
+                            <span class="radio-dot w-4 h-4 rounded-full border border-neutral-500 mt-0.5 shrink-0 transition-colors"></span>
+                            <span class="text-xs sm:text-sm text-neutral-300"><strong>${value}.</strong> ${option}</span>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+        }
+
         function normalizeApplicationRecord(rawApp, fallbackUser = null) {
             if (!rawApp) return null;
             const createdAt = rawApp.created_at ? new Date(rawApp.created_at) : null;
@@ -3600,6 +3697,9 @@
                 backstoryText: rawApp.backstory_text || rawApp.backstoryText || '',
                 q1: rawApp.q1 || '',
                 q2: rawApp.q2 || '',
+                randomQuestion: rawApp.random_question || rawApp.randomQuestion || '',
+                randomAnswer: rawApp.random_answer || rawApp.randomAnswer || '',
+                randomAnswerText: rawApp.random_answer_text || rawApp.randomAnswerText || '',
                 q3Answer: q3Code,
                 q3Label: rawApp.q3Label || Q3_ANSWER_LABELS[q3Code] || q3Code,
                 status: String(rawApp.status || 'pending').toLowerCase(),
@@ -3661,6 +3761,10 @@
             document.getElementById('receipt-q1-text').textContent = app.q1;
             document.getElementById('receipt-q2-text').textContent = app.q2;
             document.getElementById('receipt-q3-text').textContent = app.q3Label;
+            document.getElementById('receipt-random-question-text').textContent = app.randomQuestion;
+            document.getElementById('receipt-random-answer-text').textContent = app.randomAnswerText
+                ? `${app.randomAnswer}. ${app.randomAnswerText}`
+                : (app.randomAnswer ? `Đáp án ${app.randomAnswer}` : '');
         }
 
         async function syncApplicationFromDatabase(discordId) {
