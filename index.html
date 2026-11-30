@@ -248,6 +248,7 @@
             z-index: 1;
         }
         .team-member-card:hover,
+        .team-member-card.is-profile-hovered,
         .team-member-card:focus-within,
         .team-member-card.is-profile-open {
             z-index: 30;
@@ -275,6 +276,7 @@
                 visibility 0s linear 0.28s;
         }
         .team-member-card:hover .discord-profile-popover,
+        .team-member-card.is-profile-hovered .discord-profile-popover,
         .team-member-card:focus-within .discord-profile-popover,
         .team-member-card.is-profile-open .discord-profile-popover {
             opacity: 1;
@@ -2439,7 +2441,10 @@
             const card = event.target instanceof Element
                 ? event.target.closest('.team-member-card')
                 : null;
-            if (card) card.setAttribute('aria-expanded', 'true');
+            if (card) {
+                card.classList.add('is-profile-hovered');
+                card.setAttribute('aria-expanded', 'true');
+            }
         });
 
         document.addEventListener('pointerout', event => {
@@ -2447,6 +2452,7 @@
                 ? event.target.closest('.team-member-card')
                 : null;
             if (card && (!event.relatedTarget || !card.contains(event.relatedTarget))) {
+                card.classList.remove('is-profile-hovered');
                 card.setAttribute('aria-expanded', card.classList.contains('is-profile-open') ? 'true' : 'false');
             }
         });
