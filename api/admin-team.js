@@ -9,10 +9,11 @@ export default async function handler(req, res) {
     const botToken = process.env.DISCORD_BOT_TOKEN;
     const guildId = process.env.DISCORD_GUILD_ID;
     const adminTeamRoleId = process.env.DISCORD_ADMIN_TEAM_ROLE_ID;
+    const founderTeamRoleId = process.env.DISCORD_FOUNDER_TEAM_ROLE_ID;
 
-    if (!botToken || !guildId || !adminTeamRoleId) {
+    if (!botToken || !guildId || (!adminTeamRoleId && !founderTeamRoleId)) {
         return res.status(500).json({
-            error: "Thiếu DISCORD_BOT_TOKEN, DISCORD_GUILD_ID hoặc DISCORD_ADMIN_TEAM_ROLE_ID.",
+            error: "Thiếu DISCORD_BOT_TOKEN, DISCORD_GUILD_ID hoặc role ID Admin/Founder.",
         });
     }
 
@@ -33,8 +34,12 @@ export default async function handler(req, res) {
         const adminRole = Array.isArray(roles)
             ? roles.find((role) => role.id === adminTeamRoleId)
             : null;
+        const founderRole = Array.isArray(roles)
+            ? roles.find((role) => role.id === founderTeamRoleId)
+            : null;
 
-        const members = [];
+        const adminMembers = [];
+        const founderMembers = [];
         let after = "";
 
         while (true) {
@@ -52,28 +57,33 @@ export default async function handler(req, res) {
             if (!Array.isArray(page) || page.length === 0) break;
 
             for (const member of page) {
-                if (Array.isArray(member.roles) && member.roles.includes(adminTeamRoleId)) {
-                    const user = member.user || {};
-                    const displayName =
-                        member.nick ||
-                        user.global_name ||
-                        user.display_name ||
-                        user.username ||
-                        "Thành viên";
+                if (!Array.isArray(member.roles)) continue;
+                const user = member.user || {};
+                const displayName =
+                    member.nick ||
+                    user.global_name ||
+                    user.display_name ||
+                    user.username ||
+                    "Thành viên";
 
-                    const avatarUrl = user.avatar
-                        ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
-                        : `https://cdn.discordapp.com/embed/avatars/${Number(user.discriminator || 0) % 5}.png`;
+                const avatarUrl = user.avatar
+                    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
+                    : `https://cdn.discordapp.com/embed/avatars/${Number(user.discriminator || 0) % 5}.png`;
 
-                    members.push({
-                        id: String(user.id || ""),
-                        name: displayName,
-                        username: user.username || "",
-                        avatar: member.avatar
-                            ? `https://cdn.discordapp.com/guilds/${guildId}/users/${user.id}/avatars/${member.avatar}.png?size=128`
-                            : avatarUrl,
-                        roleName: adminRole?.name || "Admin Team",
-                    });
+                const memberData = {
+                    id: String(user.id || ""),
+                    name: displayName,
+                    username: user.username || "",
+                    avatar: member.avatar
+                        ? `https://cdn.discordapp.com/guilds/${guildId}/users/${user.id}/avatars/${member.avatar}.png?size=128`
+                        : avatarUrl,
+                };
+
+                if (founderTeamRoleId && member.roles.includes(founderTeamRoleId)) {
+                    founderMembers.push({ ...memberData, roleName: founderRole?.name || "Founder Team" });
+                }
+                if (adminTeamRoleId && member.roles.includes(adminTeamRoleId)) {
+                    adminMembers.push({ ...memberData, roleName: adminRole?.name || "Admin Team" });
                 }
             }
 
@@ -83,7 +93,13 @@ export default async function handler(req, res) {
         }
 
         res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");
-        return res.status(200).json({ roleName: adminRole?.name || "Admin Team", members });
+        return res.status(200).json({
+            roleName: adminRole?.name || "Admin Team",
+            founderRoleName: founderRole?.name || "Founder Team",
+            members: adminMembers,
+            founderMembers,
+            adminMembers,
+        });
     } catch (error) {
         return res.status(500).json({ error: "Lỗi khi lấy Admin Team từ Discord.", details: error.message });
     }
