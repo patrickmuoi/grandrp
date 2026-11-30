@@ -1091,12 +1091,24 @@
                                 <h3 class="font-display italic font-bold text-xl sm:text-2xl uppercase text-white">Thông Tin Cá Nhân & Nhân Vật</h3>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                                 <div>
                                     <label for="real-name" class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2">
                                         Họ và tên thật / Biệt danh <span class="text-neutral-500">(Tùy chọn)</span>
                                     </label>
                                     <input type="text" id="real-name" placeholder="Ví dụ: Lương Triệu Vỹ" class="w-full px-4 py-3 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-white text-sm outline-none transition-colors">
+                                </div>
+
+                                <div>
+                                    <label for="real-gender" class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2">
+                                        Giới tính thật <span class="text-white">*</span>
+                                    </label>
+                                    <select id="real-gender" required class="w-full px-4 py-3 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-white text-sm outline-none transition-colors">
+                                        <option value="" selected disabled>Chọn giới tính</option>
+                                        <option value="Nam">Nam</option>
+                                        <option value="Nữ">Nữ</option>
+                                        <option value="Khác">Khác</option>
+                                    </select>
                                 </div>
 
                                 <div>
@@ -1146,7 +1158,7 @@
 
                                 <div>
                                     <label for="char-origin" class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2">
-                                        Quốc tịch / Xuất thân <span class="text-white">*</span>
+                                        Quốc tịch<span class="text-white">*</span>
                                     </label>
                                     <input type="text" id="char-origin" required placeholder="Ví dụ: Mỹ / Gốc Việt" class="w-full px-4 py-3 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-white text-sm outline-none transition-colors">
                                 </div>
@@ -1297,6 +1309,10 @@
                                 <div class="bg-dark-900/70 border border-white/10 rounded-xl p-4">
                                     <span class="text-[11px] uppercase tracking-wider text-neutral-500 block mb-1">Tài khoản Discord</span>
                                     <span id="receipt-discord" class="font-mono text-sm text-white">trieuvy_rp#0001</span>
+                                </div>
+                                <div class="bg-dark-900/70 border border-white/10 rounded-xl p-4">
+                                    <span class="text-[11px] uppercase tracking-wider text-neutral-500 block mb-1">Giới tính thật</span>
+                                    <span id="receipt-real-gender" class="text-sm text-white font-medium">Nam</span>
                                 </div>
                                 <div class="bg-dark-900/70 border border-white/10 rounded-xl p-4">
                                     <span class="text-[11px] uppercase tracking-wider text-neutral-500 block mb-1">Giới tính nhân vật</span>
@@ -3114,6 +3130,7 @@
             }
 
             const birthYearVal = parseInt(document.getElementById('birth-year').value, 10);
+            const realGenderVal = document.getElementById('real-gender').value;
             const steamUrlVal = document.getElementById('steam-url').value.trim();
             const charNameVal = document.getElementById('char-name').value.trim();
             const charGenderVal = document.getElementById('char-gender').value;
@@ -3153,7 +3170,7 @@
                 backstoryError.classList.add('hidden');
             }
 
-            if (!q3Checked || !pledgeChecked || !charNameVal || !charGenderVal || !charDobVal || !charOriginVal || !q1Val || !q2Val) {
+            if (!q3Checked || !pledgeChecked || !realGenderVal || !charNameVal || !charGenderVal || !charDobVal || !charOriginVal || !q1Val || !q2Val) {
                 isValid = false;
             }
 
@@ -3178,6 +3195,7 @@
                 discord_id: String(currentUser.id),
                 discord_username: String(currentUser.username),
                 real_name: realNameVal || null,
+                real_gender: realGenderVal,
                 birth_year: birthYearVal,
                 steam_url: steamUrlVal,
                 char_name: charNameVal,
@@ -3571,6 +3589,7 @@
                 discordId: discordId,
                 discordUsername: discordUsername,
                 realName: rawApp.real_name || rawApp.realName || '',
+                realGender: rawApp.real_gender || rawApp.realGender || '',
                 birthYear: rawApp.birth_year || rawApp.birthYear || '',
                 charName: rawApp.char_name || rawApp.charName || '',
                 charGender: rawApp.char_gender || rawApp.charGender || '',
@@ -3633,6 +3652,7 @@
             document.getElementById('receipt-timestamp').textContent = app.timestamp ? `Nộp lúc: ${app.timestamp}` : '';
             document.getElementById('receipt-char-name').textContent = app.charName;
             document.getElementById('receipt-char-gender').textContent = app.charGender || 'Chưa khai báo';
+            document.getElementById('receipt-real-gender').textContent = app.realGender || 'Chưa khai báo';
             document.getElementById('receipt-discord').textContent = `${app.discordUsername} (${app.discordId})`;
             document.getElementById('receipt-exp').textContent = app.rpExp;
             document.getElementById('receipt-steam').textContent = app.steamUrl;
