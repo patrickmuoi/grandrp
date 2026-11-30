@@ -243,6 +243,63 @@
         .torn-monochrome-card.is-selected .torn-frame-border {
             box-shadow: 0 0 0 2px #ffffff, 0 22px 50px rgba(0, 0, 0, 0.9), 0 0 32px rgba(255, 255, 255, 0.22);
         }
+        .team-member-card {
+            position: relative;
+            z-index: 1;
+        }
+        .team-member-card:hover,
+        .team-member-card:focus-within,
+        .team-member-card.is-profile-open {
+            z-index: 30;
+        }
+        .discord-profile-popover {
+            position: absolute;
+            z-index: 40;
+            left: 50%;
+            bottom: calc(100% + 12px);
+            width: min(290px, calc(100vw - 32px));
+            overflow: hidden;
+            color: #f2f3f5;
+            background: #232428;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translate(-50%, 8px) scale(0.97);
+            transform-origin: bottom center;
+            transition:
+                opacity 0.2s ease,
+                transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 0.28s;
+        }
+        .team-member-card:hover .discord-profile-popover,
+        .team-member-card:focus-within .discord-profile-popover,
+        .team-member-card.is-profile-open .discord-profile-popover {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate(-50%, 0) scale(1);
+            transition-delay: 0s;
+        }
+        .discord-profile-banner {
+            height: 88px;
+            background-color: #34363c;
+            background-position: center;
+            background-size: cover;
+        }
+        .discord-profile-avatar {
+            position: absolute;
+            top: 48px;
+            left: 14px;
+            width: 76px;
+            height: 76px;
+            border: 6px solid #232428;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #34363c;
+        }
 
         /* Multi-View Page Switching & Active Nav Styling */
         .page-view {
@@ -2291,14 +2348,28 @@
                     const name = member.name || member.username || 'Thành viên';
                     const safeName = escapeAdminTeamHtml(name);
                     const discordUsername = escapeAdminTeamHtml(member.username || name);
+                    const memberId = escapeAdminTeamHtml(member.id || '');
                     const initials = getInitials(name);
                     const avatar = member.avatar
                         ? `<img src="${escapeAdminTeamHtml(member.avatar)}" alt="${safeName}" class="w-full h-full object-cover">`
                         : `<span>${initials}</span>`;
+                    const profileAvatar = member.avatar
+                        ? escapeAdminTeamHtml(member.avatar)
+                        : '';
                     const roleName = escapeAdminTeamHtml(member.roleName || roleFallback);
+                    const bannerStyle = member.banner
+                        ? `background-image:linear-gradient(180deg,rgba(0,0,0,0.08),rgba(0,0,0,0.28)),url('${escapeAdminTeamHtml(member.banner)}')`
+                        : 'background-image:radial-gradient(circle at 75% 15%,rgba(255,255,255,0.28),transparent 30%),linear-gradient(135deg,#3b3d45,#17181b 72%)';
+                    const discordProfileUrl = member.id
+                        ? `https://discord.com/users/${encodeURIComponent(member.id)}`
+                        : 'https://discord.com/';
 
                     return `
-                        <article class="w-full max-w-xs bg-dark-800 border border-white/10 hover:border-white/40 rounded-2xl p-5 transition-all duration-300 group">
+                        <article class="team-member-card w-full max-w-xs bg-dark-800 border border-white/10 hover:border-white/40 rounded-2xl p-5 transition-all duration-300 group"
+                                 tabindex="0"
+                                 aria-haspopup="true"
+                                 aria-expanded="false"
+                                 aria-label="Xem hồ sơ Discord của ${safeName}">
                             <div class="flex items-center gap-4">
                                 <div class="w-14 h-14 rounded-full overflow-hidden bg-gradient-to-br from-neutral-600 to-neutral-950 border border-white/20 flex items-center justify-center shrink-0 text-white font-display font-bold text-lg">
                                     ${avatar}
@@ -2309,6 +2380,24 @@
                                 </div>
                             </div>
                             <p class="mt-4 text-sm font-mono text-neutral-300">@${discordUsername}</p>
+                            <div class="discord-profile-popover" role="tooltip">
+                                <div class="discord-profile-banner" style="${bannerStyle}"></div>
+                                ${profileAvatar
+                                    ? `<img class="discord-profile-avatar" src="${profileAvatar}" alt="">`
+                                    : `<div class="discord-profile-avatar flex items-center justify-center text-white font-bold">${initials}</div>`}
+                                <div class="px-4 pt-11 pb-4">
+                                    <h5 class="font-bold text-lg leading-tight break-words">${safeName}</h5>
+                                    <p class="text-sm text-neutral-400 break-all">${discordUsername}${memberId ? ` <span class="text-neutral-500">• ${memberId}</span>` : ''}</p>
+                                    <div class="h-px bg-white/10 my-3"></div>
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">VAI TRÒ TRONG SERVER</div>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-dark-800 border border-white/10 text-xs text-neutral-200">
+                                        <span class="w-2 h-2 rounded-full bg-white"></span>${roleName}
+                                    </span>
+                                    <a href="${discordProfileUrl}" target="_blank" rel="noopener noreferrer" class="mt-4 w-full inline-flex items-center justify-center rounded-lg bg-[#5865F2] hover:bg-[#4752C4] px-3 py-2 text-xs font-semibold text-white transition-colors">
+                                        Mở hồ sơ Discord
+                                    </a>
+                                </div>
+                            </div>
                         </article>
                     `;
                     }).join('');
@@ -2338,6 +2427,71 @@
         }
 
         loadAdminTeam();
+
+        const closeTeamProfileCards = (exceptCard = null) => {
+            document.querySelectorAll('.team-member-card.is-profile-open').forEach(card => {
+                if (card === exceptCard) return;
+                card.classList.remove('is-profile-open');
+                card.setAttribute('aria-expanded', 'false');
+            });
+        };
+
+        document.addEventListener('pointerover', event => {
+            const card = event.target instanceof Element
+                ? event.target.closest('.team-member-card')
+                : null;
+            if (card) card.setAttribute('aria-expanded', 'true');
+        });
+
+        document.addEventListener('pointerout', event => {
+            const card = event.target instanceof Element
+                ? event.target.closest('.team-member-card')
+                : null;
+            if (card && (!event.relatedTarget || !card.contains(event.relatedTarget))) {
+                card.setAttribute('aria-expanded', card.classList.contains('is-profile-open') ? 'true' : 'false');
+            }
+        });
+
+        document.addEventListener('focusin', event => {
+            const card = event.target instanceof Element
+                ? event.target.closest('.team-member-card')
+                : null;
+            if (card) card.setAttribute('aria-expanded', 'true');
+        });
+
+        document.addEventListener('focusout', event => {
+            const card = event.target instanceof Element
+                ? event.target.closest('.team-member-card')
+                : null;
+            if (card && (!event.relatedTarget || !card.contains(event.relatedTarget))) {
+                card.setAttribute('aria-expanded', card.classList.contains('is-profile-open') ? 'true' : 'false');
+            }
+        });
+
+        document.addEventListener('click', event => {
+            const target = event.target instanceof Element ? event.target : null;
+            const card = target ? target.closest('.team-member-card') : null;
+            if (!card) {
+                closeTeamProfileCards();
+                return;
+            }
+
+            if (target.closest('a')) return;
+            if (window.matchMedia('(hover: none)').matches) {
+                const shouldOpen = !card.classList.contains('is-profile-open');
+                closeTeamProfileCards(card);
+                card.classList.toggle('is-profile-open', shouldOpen);
+                card.setAttribute('aria-expanded', String(shouldOpen));
+                if (!shouldOpen && card.contains(document.activeElement)) {
+                    document.activeElement.blur();
+                }
+            }
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeTeamProfileCards();
+        });
+
         lucide.createIcons();
 
         let currentUser = null;
