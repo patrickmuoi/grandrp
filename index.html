@@ -250,16 +250,32 @@
         }
         .page-view.is-active {
             display: block;
-            animation: pageFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            view-transition-name: page-content;
         }
-        @keyframes pageFadeIn {
+        ::view-transition-group(page-content) {
+            animation-duration: 0.56s;
+            animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        ::view-transition-old(page-content) {
+            animation: pageContentOut 0.34s ease both;
+        }
+        ::view-transition-new(page-content) {
+            animation: pageContentIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes pageContentOut {
+            to {
+                opacity: 0;
+                transform: translateY(-3px) scale(0.998);
+            }
+        }
+        @keyframes pageContentIn {
             from {
                 opacity: 0;
-                transform: translateY(10px);
+                transform: translateY(10px) scale(0.997);
             }
             to {
                 opacity: 1;
-                transform: translateY(0);
+                transform: translateY(0) scale(1);
             }
         }
         .liquid-nav-track {
@@ -321,6 +337,37 @@
         }
         .mobile-link.is-active {
             color: #ffffff;
+        }
+        #ai-chat-panel {
+            transform: translateY(18px) scale(0.94);
+            transform-origin: bottom right;
+            opacity: 0;
+            filter: blur(8px);
+            visibility: hidden;
+            pointer-events: none;
+            transition:
+                opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.42s ease,
+                visibility 0s linear 0.52s;
+        }
+        #ai-chat-panel.is-open {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            filter: blur(0);
+            visibility: visible;
+            pointer-events: auto;
+            transition:
+                opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.42s ease,
+                visibility 0s;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #ai-chat-panel,
+            #ai-chat-panel.is-open {
+                transition-duration: 0.01ms;
+            }
         }
         .dropdown-panel {
             opacity: 0;
@@ -2761,38 +2808,74 @@
         function navigateToView(viewName, subFilter = null) {
             const allowedViews = ['home', 'whitelist', 'rules', 'guide', 'server-info', 'events'];
             const targetView = allowedViews.includes(viewName) ? viewName : 'home';
-            currentView = targetView;
+            const previousView = currentView;
+            const updateView = () => {
+                currentView = targetView;
 
-            document.querySelectorAll('.page-view').forEach(el => {
-                el.classList.remove('is-active');
-            });
+                document.querySelectorAll('.page-view').forEach(el => {
+                    el.classList.remove('is-active');
+                });
 
-            const activeViewEl = document.getElementById(`view-${targetView}`);
-            if (activeViewEl) {
-                activeViewEl.classList.add('is-active');
+                const activeViewEl = document.getElementById(`view-${targetView}`);
+                if (activeViewEl) {
+                    activeViewEl.classList.add('is-active');
+                }
+
+                document.querySelectorAll('.nav-item-btn').forEach(btn => {
+                    const navKey = btn.getAttribute('data-nav');
+                    btn.classList.toggle('is-active', navKey === targetView);
+                });
+                document.querySelectorAll('.mobile-link').forEach(link => {
+                    link.classList.toggle('is-active', link.getAttribute('data-nav') === targetView);
+                });
+                moveLiquidNavIndicator(targetView);
+
+                if (targetView === 'events' && subFilter) {
+                    filterEvents(subFilter);
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                lucide.createIcons();
+
+                if (targetView === 'home') {
+                    setTimeout(() => {
+                        window.dispatchEvent(new Event('resize'));
+                    }, 120);
+                }
+            };
+
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (document.startViewTransition && !prefersReducedMotion && targetView !== currentView) {
+                try {
+                    const transition = document.startViewTransition(updateView);
+                    transition.finished.catch(() => {});
+                } catch (error) {
+                    updateView();
+                    animateViewFallback(targetView, prefersReducedMotion);
+                }
+            } else {
+                updateView();
+                if (targetView !== previousView) {
+                    animateViewFallback(targetView, prefersReducedMotion);
+                }
             }
+        }
 
-            document.querySelectorAll('.nav-item-btn').forEach(btn => {
-                const navKey = btn.getAttribute('data-nav');
-                btn.classList.toggle('is-active', navKey === targetView);
-            });
-            document.querySelectorAll('.mobile-link').forEach(link => {
-                link.classList.toggle('is-active', link.getAttribute('data-nav') === targetView);
-            });
-            moveLiquidNavIndicator(targetView);
+        function animateViewFallback(viewName, prefersReducedMotion) {
+            if (prefersReducedMotion) return;
+            const activeView = document.getElementById(`view-${viewName}`);
+            if (!activeView || typeof activeView.animate !== 'function') return;
 
-            if (targetView === 'events' && subFilter) {
-                filterEvents(subFilter);
-            }
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            lucide.createIcons();
-
-            if (targetView === 'home') {
-                setTimeout(() => {
-                    window.dispatchEvent(new Event('resize'));
-                }, 120);
-            }
+            activeView.animate(
+                [
+                    { opacity: 0, transform: 'translateY(10px) scale(0.997)' },
+                    { opacity: 1, transform: 'translateY(0) scale(1)' }
+                ],
+                {
+                    duration: 480,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                }
+            );
         }
 
         function positionLiquidNavIndicator(indicator, container, target) {
@@ -4146,15 +4229,27 @@
 
         const aiChatHistory = [];
         let aiChatBusy = false;
+        let aiChatCloseTimer = null;
 
         function toggleAiChat(forceState) {
             const panel = document.getElementById('ai-chat-panel');
             const input = document.getElementById('ai-chat-input');
             if (!panel) return;
-            const willOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
-            panel.classList.toggle('hidden', !willOpen);
+
+            const isOpen = panel.classList.contains('is-open');
+            const willOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+            clearTimeout(aiChatCloseTimer);
+
+            if (willOpen) {
+                panel.classList.remove('hidden');
+                requestAnimationFrame(() => panel.classList.add('is-open'));
+            } else {
+                panel.classList.remove('is-open');
+                aiChatCloseTimer = setTimeout(() => panel.classList.add('hidden'), 540);
+            }
+
             if (willOpen && input) {
-                setTimeout(() => input.focus(), 50);
+                setTimeout(() => input.focus(), 300);
             }
             lucide.createIcons();
         }
