@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     if (req.method === "POST") {
         const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
 
-        if (!body.discord_id || !body.discord_username || !body.real_gender || !body.char_name || !body.char_gender || !body.steam_url || !body.backstory_text) {
+        if (!body.discord_id || !body.discord_username || !body.real_gender || !body.char_name || !body.char_gender || !body.steam_url || !body.backstory_text || !body.random_question || !body.random_answer) {
             return res.status(400).json({ error: "Thiếu thông tin bắt buộc trong đơn đăng ký." });
         }
 
@@ -74,6 +74,9 @@ export default async function handler(req, res) {
             q1: String(body.q1),
             q2: String(body.q2),
             q3_answer: String(body.q3_answer),
+            random_question: body.random_question ? String(body.random_question) : null,
+            random_answer: body.random_answer ? String(body.random_answer) : null,
+            random_answer_text: body.random_answer_text ? String(body.random_answer_text) : null,
             status: "pending",
         };
 
@@ -95,6 +98,23 @@ export default async function handler(req, res) {
                 const snippet = appRecord.backstory_text.length > 600
                     ? `${appRecord.backstory_text.slice(0, 600)}...`
                     : appRecord.backstory_text;
+                const limitEmbedText = (text, limit = 1024) => {
+                    const value = String(text || "Không có").trim();
+                    return value.length > limit ? `${value.slice(0, limit - 3)}...` : value;
+                };
+                const q3Labels = {
+                    A: "A. Cảnh sát nổ súng tiêu diệt đối tượng cướp ngân hàng sau khi đối tượng này bắn trả lực lượng chức năng.",
+                    B: "B. Rút súng bắn gục một người chơi lạ mặt đang đứng chờ xe buýt mà không có bất kỳ lời nói, mâu thuẫn hay tình huống RP nào trước đó.",
+                    C: "C. Hai băng đảng tuyên chiến và hẹn đấu súng tại khu vực hoang vắng ngoài thành phố sau khi đã thương lượng bất thành."
+                };
+                const q3Answer = appRecord.q3_answer
+                    ? q3Labels[String(appRecord.q3_answer).toUpperCase()] || `Đáp án ${appRecord.q3_answer}`
+                    : "Không có";
+                const randomAnswer = appRecord.random_answer
+                    ? appRecord.random_answer_text
+                        ? `${appRecord.random_answer}. ${appRecord.random_answer_text}`
+                        : `Đáp án ${appRecord.random_answer}`
+                    : "Không có";
 
                 await fetch(`https://discord.com/api/v10/channels/${reviewChannelId}/messages`, {
                     method: "POST",
@@ -118,7 +138,11 @@ export default async function handler(req, res) {
                                     { name: "Kinh nghiệm RP", value: appRecord.rp_exp, inline: true },
                                     { name: "Steam", value: appRecord.steam_url, inline: false },
                                     { name: "Tiểu sử nhân vật", value: snippet || "Không có", inline: false },
-                                    { name: "Câu 3 (RDM)", value: `Đáp án ${appRecord.q3_answer}`, inline: true },
+                                    { name: "Câu 1 (MG & PG)", value: limitEmbedText(appRecord.q1), inline: false },
+                                    { name: "Câu 2 (NVL)", value: limitEmbedText(appRecord.q2), inline: false },
+                                    { name: "Câu 3 (RDM)", value: limitEmbedText(q3Answer), inline: false },
+                                    { name: "Câu ngẫu nhiên", value: appRecord.random_question || "Không có", inline: false },
+                                    { name: "Đáp án câu ngẫu nhiên", value: limitEmbedText(randomAnswer), inline: true },
                                     { name: "Trạng thái", value: "⏳ Đang chờ xét duyệt", inline: true },
                                 ],
                                 timestamp: new Date().toISOString(),
