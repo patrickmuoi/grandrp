@@ -2186,6 +2186,7 @@
                     return members.map(member => {
                     const name = member.name || member.username || 'Thành viên';
                     const safeName = escapeAdminTeamHtml(name);
+                    const discordUsername = escapeAdminTeamHtml(member.username || name);
                     const initials = getInitials(name);
                     const avatar = member.avatar
                         ? `<img src="${escapeAdminTeamHtml(member.avatar)}" alt="${safeName}" class="w-full h-full object-cover">`
@@ -2203,7 +2204,7 @@
                                     <span class="inline-flex mt-1 px-2 py-0.5 rounded-md bg-white text-black text-[10px] font-bold uppercase tracking-wider">${roleName}</span>
                                 </div>
                             </div>
-                            <p class="mt-4 text-sm text-neutral-400">Thành viên trong nhóm ${roleName} của Grand Roleplay.</p>
+                            <p class="mt-4 text-sm font-mono text-neutral-300">@${discordUsername}</p>
                         </article>
                     `;
                     }).join('');
