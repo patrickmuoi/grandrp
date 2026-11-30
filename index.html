@@ -157,7 +157,8 @@
         .scatter-photo > img {
             transition:
                 transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.5s ease;
+                opacity 0.5s ease,
+                filter 0.5s ease;
             transform: scale(1);
             will-change: transform;
         }
@@ -196,6 +197,7 @@
         .scatter-photo:hover > img {
             transform: scale(1.06);
             opacity: 1;
+            filter: grayscale(0) contrast(1.05);
         }
         @media (prefers-reduced-motion: reduce) {
             .scatter-photo,
@@ -310,6 +312,14 @@
         .page-view.is-active {
             display: block;
             view-transition-name: page-content;
+        }
+        #ai-support-widget {
+            view-transition-name: support-widget;
+        }
+        ::view-transition-group(support-widget),
+        ::view-transition-old(support-widget),
+        ::view-transition-new(support-widget) {
+            animation: none;
         }
         ::view-transition-group(page-content) {
             animation-duration: 0.56s;
@@ -3899,79 +3909,10 @@
 
             let ticking = false;
             let layoutWidth = 0;
-            const layoutSeed = (Math.random() * 4294967296) >>> 0;
-            const cfg = { maxRot: 6, hover: 1.07, pad: 8, edge: 14 };
-
-            function mulberry32(a) {
-                return function () {
-                    a |= 0; a = (a + 0x6D2B79F5) | 0;
-                    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-                };
-            }
+            const cfg = { hover: 1.07, edge: 14 };
 
             function easeOutCubic(t) {
                 return 1 - Math.pow(1 - t, 3);
-            }
-
-            function corners(r) {
-                const c = Math.cos(r.ang), s = Math.sin(r.ang);
-                return [[-r.hw, -r.hh], [r.hw, -r.hh], [r.hw, r.hh], [-r.hw, r.hh]]
-                    .map(([x, y]) => [r.cx + x * c - y * s, r.cy + x * s + y * c]);
-            }
-
-            function rectsOverlap(a, b) {
-                const dx = a.cx - b.cx, dy = a.cy - b.cy;
-                const ra = Math.hypot(a.hw, a.hh), rb = Math.hypot(b.hw, b.hh);
-                if (dx * dx + dy * dy >= (ra + rb) * (ra + rb)) return false;
-                const ca = corners(a), cb = corners(b);
-                const axes = [];
-                [a, b].forEach(r => {
-                    const c = Math.cos(r.ang), s = Math.sin(r.ang);
-                    axes.push([c, s], [-s, c]);
-                });
-                for (const [ax, ay] of axes) {
-                    let minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
-                    for (const p of ca) { const d = p[0] * ax + p[1] * ay; if (d < minA) minA = d; if (d > maxA) maxA = d; }
-                    for (const p of cb) { const d = p[0] * ax + p[1] * ay; if (d < minB) minB = d; if (d > maxB) maxB = d; }
-                    if (maxA <= minB || maxB <= minA) return false;
-                }
-                return true;
-            }
-
-            function tryLayout(W, H, rng, items, captionRect) {
-                const placed = [captionRect];
-                const result = [];
-                for (const it of items) {
-                    const candidates = [];
-                    for (let t = 0; t < 120 && candidates.length < 8; t++) {
-                        const ang = (rng() * 2 - 1) * cfg.maxRot * Math.PI / 180;
-                        const sc = 0.97 + rng() * 0.07;
-                        const hw = (it.w * sc * cfg.hover) / 2 + cfg.pad / 2;
-                        const hh = (it.h * sc * cfg.hover) / 2 + cfg.pad / 2;
-                        const ex = Math.abs(hw * Math.cos(ang)) + Math.abs(hh * Math.sin(ang));
-                        const ey = Math.abs(hw * Math.sin(ang)) + Math.abs(hh * Math.cos(ang));
-                        const rx = W / 2 - cfg.edge - ex;
-                        const ry = H / 2 - cfg.edge - ey;
-                        if (rx <= 0 || ry <= 0) return null;
-                        const r = { cx: (rng() * 2 - 1) * rx, cy: (rng() * 2 - 1) * ry, hw, hh, ang };
-                        if (placed.every(p => !rectsOverlap(r, p))) {
-                            let nearest = Infinity;
-                            for (const p of placed) {
-                                const d = Math.hypot(r.cx - p.cx, r.cy - p.cy);
-                                if (d < nearest) nearest = d;
-                            }
-                            candidates.push({ r, sc, nearest });
-                        }
-                    }
-                    if (candidates.length === 0) return null;
-                    candidates.sort((x, y) => y.nearest - x.nearest);
-                    const pick = candidates[Math.floor(rng() * Math.min(3, candidates.length))];
-                    placed.push(pick.r);
-                    result.push({ x: pick.r.cx, y: pick.r.cy, rot: pick.r.ang * 180 / Math.PI, scale: pick.sc });
-                }
-                return result;
             }
 
             function computeLayout() {
@@ -3981,41 +3922,31 @@
 
                 const narrow = W < 640;
                 const canHover = !(window.matchMedia && window.matchMedia('(hover: none)').matches);
-                cfg.maxRot = narrow ? 4 : 6;
                 cfg.hover = canHover && !narrow ? 1.07 : 1;
-                cfg.pad = narrow ? 6 : 8;
                 cfg.edge = narrow ? 8 : 14;
 
-                const rng = mulberry32(layoutSeed);
-                const items = photos.map(p => ({ w: p.offsetWidth, h: p.offsetHeight }));
-
-                let capW = 0, capH = 0;
+                const photoWidth = Math.max(...photos.map(photo => photo.offsetWidth));
+                const photoHeight = Math.max(...photos.map(photo => photo.offsetHeight));
+                let capH = 0;
                 if (centerCaption) {
                     const cr = centerCaption.getBoundingClientRect();
-                    capW = cr.width + 24;
-                    capH = cr.height + 24;
+                    capH = cr.height;
                 }
-                const captionRect = { cx: 0, cy: 0, hw: capW / 2, hh: capH / 2, ang: 0 };
-
-                const photoArea = items.reduce((sum, it) => sum + it.w * it.h * cfg.hover * cfg.hover, 0);
+                const columnOffset = Math.max(0, W / 2 - photoWidth * cfg.hover / 2 - cfg.edge);
+                const rowGap = narrow ? 18 : 30;
+                const rowOffset = capH / 2 + photoHeight * cfg.hover / 2 + rowGap;
                 const minH = narrow ? 560 : 520;
-                let H = Math.max(minH, (photoArea + capW * capH) / (W * (narrow ? 0.62 : 0.6)));
-
-                let result = null;
-                for (let grow = 0; grow < 60 && !result; grow++) {
-                    for (let attempt = 0; attempt < 30 && !result; attempt++) {
-                        result = tryLayout(W, H, rng, items, captionRect);
-                    }
-                    if (!result) H *= 1.04;
-                }
-                if (!result) return;
+                const H = Math.max(minH, 2 * (rowOffset + photoHeight * cfg.hover / 2 + cfg.edge));
+                const columnPositions = [-columnOffset, 0, columnOffset];
+                const rowPositions = [-rowOffset, rowOffset];
+                const rotations = [-4, 0, 4, 4, 0, -4];
 
                 stage.style.height = `${Math.ceil(H)}px`;
                 photos.forEach((photo, i) => {
-                    photo.dataset.tx = result[i].x.toFixed(1);
-                    photo.dataset.ty = result[i].y.toFixed(1);
-                    photo.dataset.rot = result[i].rot.toFixed(2);
-                    photo.dataset.scale = result[i].scale.toFixed(3);
+                    photo.dataset.tx = columnPositions[i % 3].toFixed(1);
+                    photo.dataset.ty = rowPositions[Math.floor(i / 3)].toFixed(1);
+                    photo.dataset.rot = rotations[i].toFixed(2);
+                    photo.dataset.scale = '1';
                 });
             }
 
@@ -4039,19 +3970,15 @@
                     centerCaption.style.opacity = String(Math.min(1, 0.25 + eased * 0.75));
                 }
 
-                photos.forEach((photo, idx) => {
+                photos.forEach(photo => {
                     const targetX = parseFloat(photo.dataset.tx || '0');
                     const targetY = parseFloat(photo.dataset.ty || '0');
                     const targetRot = parseFloat(photo.dataset.rot || '0');
                     const targetScale = parseFloat(photo.dataset.scale || '1');
 
-                    const stackedOffsetX = (idx - (photos.length - 1) / 2) * 5;
-                    const stackedOffsetY = (idx - (photos.length - 1) / 2) * 3;
-                    const stackedRot = (idx - (photos.length - 1) / 2) * 2.5;
-
-                    const currentX = stackedOffsetX + (targetX - stackedOffsetX) * eased;
-                    const currentY = stackedOffsetY + (targetY - stackedOffsetY) * eased;
-                    const currentRot = stackedRot + (targetRot - stackedRot) * eased;
+                    const currentX = targetX * eased;
+                    const currentY = targetY * eased;
+                    const currentRot = targetRot * eased;
                     const currentScale = 0.88 + (targetScale - 0.88) * eased;
 
                     photo.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) rotate(${currentRot.toFixed(2)}deg) scale(${currentScale.toFixed(3)})`;
