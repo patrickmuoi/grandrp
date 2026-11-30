@@ -77,6 +77,9 @@ export default async function handler(req, res) {
                     avatar: member.avatar
                         ? `https://cdn.discordapp.com/guilds/${guildId}/users/${user.id}/avatars/${member.avatar}.png?size=128`
                         : avatarUrl,
+                    banner: user.banner
+                        ? `https://cdn.discordapp.com/banners/${user.id}/${user.banner}.${user.banner.startsWith("a_") ? "gif" : "png"}?size=512`
+                        : "",
                 };
 
                 if (founderTeamRoleId && member.roles.includes(founderTeamRoleId)) {
