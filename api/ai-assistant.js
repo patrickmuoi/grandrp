@@ -85,7 +85,7 @@ export default async function handler(req, res) {
             parts: [{ text: message }],
         });
 
-        const models = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite"];
+        const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
         let aiRes = null;
         let data = null;
 
