@@ -1042,6 +1042,10 @@
 
                 <div id="whitelist-form-wrapper" class="relative rounded-3xl border border-white/15 bg-dark-800 overflow-hidden shadow-2xl">
                     <form id="whitelist-application-form" onsubmit="handleApplicationSubmit(event)" class="p-6 sm:p-10 space-y-10">
+                        <div id="application-cooldown-banner" class="hidden rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+                            <strong>Đang trong thời gian chờ nộp lại.</strong>
+                            <span id="application-cooldown-text" class="block mt-1"></span>
+                        </div>
                         <div class="bg-dark-900 border border-white/15 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="flex items-center gap-3.5">
                                 <div id="form-avatar" class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white font-display font-bold text-lg flex items-center justify-center uppercase shrink-0 overflow-hidden">
@@ -2577,10 +2581,61 @@
             return Boolean(submittedApplication && String(submittedApplication.status || '').toLowerCase() === 'approved');
         }
 
+        function getRejectedApplicationCooldownSeconds(app = submittedApplication) {
+            if (!app || String(app.status || '').toLowerCase() !== 'rejected') return 0;
+            const rejectedAt = new Date(app.reviewedAt || app.createdAt || '');
+            if (isNaN(rejectedAt.getTime())) return 0;
+            const cooldownEnd = rejectedAt.getTime() + 30 * 60 * 1000;
+            return Math.max(0, Math.ceil((cooldownEnd - Date.now()) / 1000));
+        }
+
+        function formatCooldown(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function updateApplicationCooldownUI() {
+            const banner = document.getElementById('application-cooldown-banner');
+            const bannerText = document.getElementById('application-cooldown-text');
+            const tabCreate = document.getElementById('tab-btn-create');
+            if (!banner || !bannerText) return;
+
+            const status = submittedApplication
+                ? String(submittedApplication.status || '').toLowerCase()
+                : '';
+            const seconds = getRejectedApplicationCooldownSeconds();
+
+            if (status === 'pending') {
+                banner.classList.remove('hidden');
+                bannerText.textContent = 'Đơn của bạn đang chờ Ban Quản Trị xét duyệt.';
+                if (tabCreate) tabCreate.classList.add('opacity-50', 'cursor-not-allowed');
+            } else if (status === 'rejected' && seconds > 0) {
+                banner.classList.remove('hidden');
+                bannerText.textContent = `Bạn có thể nộp lại sau ${formatCooldown(seconds)}.`;
+                if (tabCreate) tabCreate.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                banner.classList.add('hidden');
+                if (tabCreate) tabCreate.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        setInterval(updateApplicationCooldownUI, 1000);
+
         function switchWhitelistSubmode(mode) {
             if (mode === 'create' && isUserAlreadyWhitelisted()) {
                 showToast('Tài khoản của bạn đã được duyệt Whitelist, không thể tạo đơn mới.');
                 mode = 'status';
+            }
+            if (mode === 'create') {
+                const status = submittedApplication ? String(submittedApplication.status || '').toLowerCase() : '';
+                if (status === 'pending') {
+                    showToast('Đơn của bạn đang chờ xét duyệt.');
+                    mode = 'status';
+                } else if (getRejectedApplicationCooldownSeconds() > 0) {
+                    showToast('Đơn của bạn đang trong thời gian cooldown 30 phút.');
+                    mode = 'status';
+                }
             }
             whitelistSubmode = mode;
             const formWrapper = document.getElementById('whitelist-form-wrapper');
@@ -3148,6 +3203,18 @@
                 return;
             }
 
+            const status = submittedApplication ? String(submittedApplication.status || '').toLowerCase() : '';
+            if (status === 'pending') {
+                showToast('Đơn của bạn đang chờ xét duyệt.');
+                return;
+            }
+
+            const cooldownSeconds = getRejectedApplicationCooldownSeconds();
+            if (cooldownSeconds > 0) {
+                showToast(`Vui lòng đợi ${formatCooldown(cooldownSeconds)} trước khi nộp lại.`);
+                return;
+            }
+
             const birthYearVal = parseInt(document.getElementById('birth-year').value, 10);
             const realGenderVal = document.getElementById('real-gender').value;
             const steamUrlVal = document.getElementById('steam-url').value.trim();
@@ -3254,9 +3321,16 @@
                     const respData = await resp.json().catch(() => ({}));
                     if (resp.ok && respData.application) {
                         submittedApplication = normalizeApplicationRecord(respData.application, currentUser);
+                        updateApplicationCooldownUI();
                     } else if (resp.status === 409 || respData.code === 'ALREADY_WHITELISTED') {
                         showToast(respData.error || 'Tài khoản của bạn đã được duyệt Whitelist, không thể tạo đơn mới.');
                         await syncApplicationFromDatabase(currentUser.id);
+                        switchWhitelistSubmode('status');
+                        return;
+                    } else if (resp.status === 429 || respData.code === 'APPLICATION_COOLDOWN') {
+                        showToast(respData.error || 'Đơn của bạn đang trong thời gian cooldown.');
+                        await syncApplicationFromDatabase(currentUser.id);
+                        updateApplicationCooldownUI();
                         switchWhitelistSubmode('status');
                         return;
                     } else {
@@ -3705,7 +3779,8 @@
                 status: String(rawApp.status || 'pending').toLowerCase(),
                 reviewNote: rawApp.review_note || rawApp.reviewNote || '',
                 reviewedBy: rawApp.reviewed_by || rawApp.reviewedBy || '',
-                reviewedAt: rawApp.reviewed_at || rawApp.reviewedAt || ''
+                reviewedAt: rawApp.reviewed_at || rawApp.reviewedAt || '',
+                createdAt: rawApp.created_at || rawApp.createdAt || ''
             };
         }
 
@@ -3778,6 +3853,7 @@
                 submittedApplication = normalized;
                 renderSubmittedApplicationReceipt(submittedApplication);
                 updateUIAuthState();
+                updateApplicationCooldownUI();
                 if (currentView === 'whitelist' && whitelistSubmode === 'status') {
                     switchWhitelistSubmode('status');
                 }
