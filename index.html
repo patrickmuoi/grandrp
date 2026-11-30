@@ -2348,7 +2348,6 @@
                     const name = member.name || member.username || 'Thành viên';
                     const safeName = escapeAdminTeamHtml(name);
                     const discordUsername = escapeAdminTeamHtml(member.username || name);
-                    const memberId = escapeAdminTeamHtml(member.id || '');
                     const initials = getInitials(name);
                     const avatar = member.avatar
                         ? `<img src="${escapeAdminTeamHtml(member.avatar)}" alt="${safeName}" class="w-full h-full object-cover">`
@@ -2387,7 +2386,7 @@
                                     : `<div class="discord-profile-avatar flex items-center justify-center text-white font-bold">${initials}</div>`}
                                 <div class="px-4 pt-11 pb-4">
                                     <h5 class="font-bold text-lg leading-tight break-words">${safeName}</h5>
-                                    <p class="text-sm text-neutral-400 break-all">${discordUsername}${memberId ? ` <span class="text-neutral-500">• ${memberId}</span>` : ''}</p>
+                                    <p class="text-sm text-neutral-400 break-all">${discordUsername}</p>
                                     <div class="h-px bg-white/10 my-3"></div>
                                     <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-2">VAI TRÒ TRONG SERVER</div>
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-dark-800 border border-white/10 text-xs text-neutral-200">
