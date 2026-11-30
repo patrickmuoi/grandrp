@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     if (req.method === "POST") {
         const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
 
-        if (!body.discord_id || !body.discord_username || !body.char_name || !body.steam_url || !body.backstory_text) {
+        if (!body.discord_id || !body.discord_username || !body.real_gender || !body.char_name || !body.char_gender || !body.steam_url || !body.backstory_text) {
             return res.status(400).json({ error: "Thiếu thông tin bắt buộc trong đơn đăng ký." });
         }
 
@@ -62,9 +62,11 @@ export default async function handler(req, res) {
             discord_id: String(body.discord_id),
             discord_username: String(body.discord_username),
             real_name: body.real_name || null,
+            real_gender: String(body.real_gender),
             birth_year: Number(body.birth_year),
             steam_url: String(body.steam_url),
             char_name: String(body.char_name),
+            char_gender: body.char_gender ? String(body.char_gender) : null,
             char_dob: String(body.char_dob),
             char_origin: String(body.char_origin),
             rp_exp: String(body.rp_exp),
@@ -108,8 +110,10 @@ export default async function handler(req, res) {
                                 fields: [
                                     { name: "Người nộp", value: `<@${appRecord.discord_id}> (${appRecord.discord_username})`, inline: true },
                                     { name: "Discord ID", value: `\`${appRecord.discord_id}\``, inline: true },
+                                    { name: "Giới tính thật", value: appRecord.real_gender || "Chưa khai báo", inline: true },
                                     { name: "Năm sinh", value: `${appRecord.birth_year}`, inline: true },
                                     { name: "Nhân vật IC", value: appRecord.char_name, inline: true },
+                                    { name: "Giới tính", value: appRecord.char_gender || "Chưa khai báo", inline: true },
                                     { name: "Quốc tịch", value: appRecord.char_origin, inline: true },
                                     { name: "Kinh nghiệm RP", value: appRecord.rp_exp, inline: true },
                                     { name: "Steam", value: appRecord.steam_url, inline: false },
