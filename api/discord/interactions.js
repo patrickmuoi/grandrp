@@ -139,6 +139,12 @@ async function processApplicationDecision({ appId, nextStatus, reason = "", revi
 
     if (nextStatus === "approved" && appData?.discord_id && botToken && process.env.DISCORD_GUILD_ID) {
         const roleIds = [];
+        const memberRolesUrl = `https://discord.com/api/v10/guilds/${process.env.DISCORD_GUILD_ID}/members/${appData.discord_id}/roles`;
+        const auditLogReason = `Approved whitelist ${appData.code}`;
+        const discordHeaders = {
+            Authorization: `Bot ${botToken}`,
+            "X-Audit-Log-Reason": auditLogReason,
+        };
 
         if (process.env.DISCORD_WHITELIST_ROLE_ID) {
             roleIds.push(process.env.DISCORD_WHITELIST_ROLE_ID);
@@ -153,16 +159,31 @@ async function processApplicationDecision({ appId, nextStatus, reason = "", revi
 
         for (const roleId of roleIds) {
             sideEffects.push(
-                fetch(
-                    `https://discord.com/api/v10/guilds/${process.env.DISCORD_GUILD_ID}/members/${appData.discord_id}/roles/${roleId}`,
-                    {
-                        method: "PUT",
-                        headers: {
-                            Authorization: `Bot ${botToken}`,
-                            "X-Audit-Log-Reason": `Approved whitelist ${appData.code}`,
-                        },
+                fetch(`${memberRolesUrl}/${roleId}`, {
+                    method: "PUT",
+                    headers: discordHeaders,
+                }).then(async (response) => {
+                    if (!response.ok) {
+                        console.error(`Discord role assign failed (${roleId}):`, await response.text());
                     }
-                ).catch((err) => console.error(`Discord role assign error (${roleId}):`, err))
+                }).catch((err) => console.error(`Discord role assign error (${roleId}):`, err))
+            );
+        }
+
+        const nonWhitelistRoleId = process.env.DISCORD_NON_WHITELIST_ROLE_ID;
+        if (nonWhitelistRoleId) {
+            sideEffects.push(
+                fetch(`${memberRolesUrl}/${nonWhitelistRoleId}`, {
+                    method: "DELETE",
+                    headers: discordHeaders,
+                }).then(async (response) => {
+                    if (!response.ok) {
+                        console.error(
+                            `Discord Non Whitelist role removal failed (${nonWhitelistRoleId}):`,
+                            await response.text()
+                        );
+                    }
+                }).catch((err) => console.error("Discord Non Whitelist role removal error:", err))
             );
         }
     }
