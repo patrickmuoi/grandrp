@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     if (req.method === "POST") {
         const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
 
-        if (!body.discord_id || !body.discord_username || !body.real_gender || !body.char_name || !body.char_gender || !body.steam_url || !body.backstory_text || !body.random_question || !body.random_answer) {
+        if (!body.discord_id || !body.discord_username || !body.real_gender || !body.char_name || !body.char_gender || !body.backstory_text || !body.random_question || !body.random_answer) {
             return res.status(400).json({ error: "Thiếu thông tin bắt buộc trong đơn đăng ký." });
         }
 
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
             real_name: body.real_name || null,
             real_gender: String(body.real_gender),
             birth_year: Number(body.birth_year),
-            steam_url: String(body.steam_url),
+            steam_url: body.steam_url ? String(body.steam_url) : null,
             char_name: String(body.char_name),
             char_gender: body.char_gender ? String(body.char_gender) : null,
             char_dob: String(body.char_dob),
@@ -163,7 +163,7 @@ export default async function handler(req, res) {
                                     { name: "Giới tính", value: appRecord.char_gender || "Chưa khai báo", inline: true },
                                     { name: "Quốc tịch", value: appRecord.char_origin, inline: true },
                                     { name: "Kinh nghiệm RP", value: appRecord.rp_exp, inline: true },
-                                    { name: "Steam", value: appRecord.steam_url, inline: false },
+                                    { name: "Steam", value: appRecord.steam_url || "Không cung cấp", inline: false },
                                     { name: "Tiểu sử nhân vật", value: snippet || "Không có", inline: false },
                                     { name: "Câu 1 (MG & PG)", value: limitEmbedText(appRecord.q1), inline: false },
                                     { name: "Câu 2 (NVL)", value: limitEmbedText(appRecord.q2), inline: false },
