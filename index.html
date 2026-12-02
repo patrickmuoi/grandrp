@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GRAND ROLEPLAY | Cổng Đăng Ký & Xét Duyệt Whitelist</title>
-    <!-- Favicon (logo trên thanh tab): đặt file logo vào /assets/images/ hoặc đổi đường dẫn bên dưới -->
-    <link rel="icon" type="image/png" sizes="32x32" href="https://i.postimg.cc/KcT6SL6d/image.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="https://i.postimg.cc/KcT6SL6d/image.png">
-    <link rel="shortcut icon" href="https://i.postimg.cc/KcT6SL6d/image.png">
-    <link rel="apple-touch-icon" href="https://i.postimg.cc/KcT6SL6d/image.png">
+    <!-- Local images belong in assets/Photo using the filenames referenced below. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/Photo/logo-navbar.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/Photo/logo-navbar.png">
+    <link rel="shortcut icon" href="assets/Photo/logo-navbar.png">
+    <link rel="apple-touch-icon" href="assets/Photo/logo-navbar.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Oswald -->
@@ -533,7 +533,7 @@
                 <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                     <button type="button" onclick="navigateToView('home')" class="flex items-center gap-3 group focus:outline-none shrink-0 text-left">
                         <div class="w-11 h-11 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
-                            <img src="https://i.postimg.cc/KcT6SL6d/image.png" alt="GRAND ROLEPLAY Logo" class="w-full h-full object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.28)]">
+                            <img src="assets/Photo/logo-navbar.png" alt="GRAND ROLEPLAY Logo" onerror="this.style.display='none'" class="w-full h-full object-contain drop-shadow-[0_0_10px_rgba(255,255,255,0.28)]">
                         </div>
                         <div class="flex flex-col">
                             <span class="font-display italic font-bold text-lg sm:text-xl tracking-wider uppercase text-white leading-none">
@@ -586,15 +586,8 @@
                         </button>
                         <div class="dropdown-panel absolute right-0 top-full pt-2 w-60 z-50">
                             <div class="bg-dark-800 border border-white/20 rounded-xl p-2 shadow-2xl space-y-1">
-                                <button type="button" onclick="navigateToView('events', 'all')" class="w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-white flex items-center justify-between">
-                                    <span>Tất cả sự kiện đang diễn ra</span>
-                                    <span class="px-1.5 py-0.5 rounded bg-gradient-to-r from-orange-500 to-red-500 text-white text-[9px] font-extrabold">HOT</span>
-                                </button>
-                                <button type="button" onclick="navigateToView('events', 'street-race')" class="w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-white/10 text-xs text-neutral-300 hover:text-white">
-                                    Giải Đua Đêm Vinewood Drift
-                                </button>
-                                <button type="button" onclick="navigateToView('events', 'heist-week')" class="w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-white/10 text-xs text-neutral-300 hover:text-white">
-                                    Tuần Lễ Phi Vụ Pacific Bank
+                                <button type="button" onclick="navigateToView('events')" class="w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-white">
+                                    Chrismart
                                 </button>
                             </div>
                         </div>
@@ -790,7 +783,7 @@
                     </div>
 
                     <div class="w-32 h-32 sm:w-44 sm:h-44 mb-6 animate-float">
-                        <img src="https://i.postimg.cc/SscsBHQR/image.png" alt="GRAND ROLEPLAY Logo" class="w-full h-full object-contain drop-shadow-[0_0_28px_rgba(255,255,255,0.25)]">
+                        <img src="assets/Photo/logo-hero.png" alt="GRAND ROLEPLAY Logo" onerror="this.style.display='none'" class="w-full h-full object-contain drop-shadow-[0_0_28px_rgba(255,255,255,0.25)]">
                     </div>
 
                     <h1 class="font-display italic font-bold text-4xl sm:text-6xl md:text-7xl tracking-tight uppercase text-white text-glow leading-[1.05] mb-5">
@@ -883,9 +876,9 @@
                         <figure class="scatter-photo rounded-2xl bg-dark-800 border border-white/25 overflow-hidden shadow-2xl"
                                 style="z-index: 16;"
                                 data-tx="-390" data-ty="-155" data-rot="-14" data-scale="1.02">
-                            <img src="https://i.postimg.cc/0NrpD5k1/image.png"
+                            <img src="assets/Photo/scatter-01-gang.png"
                                  alt="Băng đảng"
-                                 onerror="this.src='https://placehold.co/500x620/141414/ffffff?text=LSPD+NIGHT'"
+                                 onerror="this.style.display='none'"
                                  class="w-full h-full object-cover grayscale contrast-125 opacity-80">
                             <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black via-black/80 to-transparent">
                                 <span class="text-[10px] font-mono uppercase tracking-widest text-neutral-400 block">01 • GANG</span>
@@ -896,9 +889,9 @@
                         <figure class="scatter-photo rounded-2xl bg-dark-800 border border-white/25 overflow-hidden shadow-2xl"
                                 style="z-index: 15;"
                                 data-tx="395" data-ty="-145" data-rot="13" data-scale="1.03">
-                            <img src="https://i.postimg.cc/KvJkfXsc/image.png"
+                            <img src="assets/Photo/scatter-02-police.png"
                                  alt="Cảnh sát"
-                                 onerror="this.src='https://placehold.co/500x620/141414/ffffff?text=EXOTIC+AUTO'"
+                                 onerror="this.style.display='none'"
                                  class="w-full h-full object-cover grayscale contrast-125 opacity-80">
                             <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black via-black/80 to-transparent">
                                 <span class="text-[10px] font-mono uppercase tracking-widest text-neutral-400 block">02 • Ban Nghành</span>
@@ -909,9 +902,9 @@
                         <figure class="scatter-photo rounded-2xl bg-dark-800 border border-white/25 overflow-hidden shadow-2xl"
                                 style="z-index: 14;"
                                 data-tx="-440" data-ty="75" data-rot="-9" data-scale="0.98">
-                            <img src="https://i.postimg.cc/BbN6mDNZ/image.png"
+                            <img src="assets/Photo/scatter-03-emergency-medical.png"
                                  alt="Trung tâm y tế Pillbox"
-                                 onerror="this.src='https://placehold.co/500x620/141414/ffffff?text=EMS+PILLBOX'"
+                                 onerror="this.style.display='none'"
                                  class="w-full h-full object-cover grayscale contrast-125 opacity-80">
                             <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black via-black/80 to-transparent">
                                 <span class="text-[10px] font-mono uppercase tracking-widest text-neutral-400 block">03 • CỨU HỘ</span>
@@ -922,9 +915,9 @@
                         <figure class="scatter-photo rounded-2xl bg-dark-800 border border-white/25 overflow-hidden shadow-2xl"
                                 style="z-index: 13;"
                                 data-tx="435" data-ty="85" data-rot="11" data-scale="0.99">
-                            <img src="https://i.postimg.cc/FKt9gDmj/image.png"
+                            <img src="assets/Photo/scatter-04-city-hall.png"
                                  alt="Tòa thị chính"
-                                 onerror="this.src='https://placehold.co/500x620/141414/ffffff?text=ENTERPRISE'"
+                                 onerror="this.style.display='none'"
                                  class="w-full h-full object-cover grayscale contrast-125 opacity-80">
                             <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black via-black/80 to-transparent">
                                 <span class="text-[10px] font-mono uppercase tracking-widest text-neutral-400 block">04 • CHÍNH TRỊ</span>
@@ -935,9 +928,9 @@
                         <figure class="scatter-photo rounded-2xl bg-dark-800 border border-white/25 overflow-hidden shadow-2xl"
                                 style="z-index: 12;"
                                 data-tx="-210" data-ty="185" data-rot="-7" data-scale="0.96">
-                            <img src="https://i.postimg.cc/7LXWYZBH/image.png"
+                            <img src="assets/Photo/scatter-05-prison.png"
                                  alt="Trại giam"
-                                 onerror="this.src='https://placehold.co/500x620/141414/ffffff?text=SYNDICATE'"
+                                 onerror="this.style.display='none'"
                                  class="w-full h-full object-cover grayscale contrast-125 opacity-80">
                             <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black via-black/80 to-transparent">
                                 <span class="text-[10px] font-mono uppercase tracking-widest text-neutral-400 block">05 • THẾ GIỚI NGẦM</span>
@@ -948,9 +941,9 @@
                         <figure class="scatter-photo rounded-2xl bg-dark-800 border border-white/25 overflow-hidden shadow-2xl"
                                 style="z-index: 11;"
                                 data-tx="215" data-ty="180" data-rot="8" data-scale="0.96">
-                            <img src="https://i.postimg.cc/dQTcnGHq/image.png"
+                            <img src="assets/Photo/scatter-06-city-life.png"
                                  alt="Nhịp sống công dân"
-                                 onerror="this.src='https://placehold.co/500x620/141414/ffffff?text=CITY+LIFE'"
+                                 onerror="this.style.display='none'"
                                  class="w-full h-full object-cover grayscale contrast-125 opacity-80">
                             <figcaption class="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-black via-black/80 to-transparent">
                                 <span class="text-[10px] font-mono uppercase tracking-widest text-neutral-400 block">06 • CỘNG ĐỒNG</span>
@@ -1007,9 +1000,9 @@
                         <article onclick="selectGalleryCard(0)" class="gallery-card torn-monochrome-card is-selected shrink-0 w-[265px] sm:w-[310px] lg:w-[330px] cursor-pointer group" data-index="0" data-title="RỪNG PALETO & ĐIỂM CẤM" data-code="SECTOR // 01-PALETO" data-desc="Khu vực rừng sâu và lối mòn bí mật nơi các giao dịch ngầm diễn ra dưới màn sương mù.">
                             <div class="torn-frame-border torn-frame-clip bg-white/25 p-[2px] transition-all">
                                 <div class="torn-frame-clip relative h-[235px] sm:h-[265px] bg-dark-900 overflow-hidden">
-                                    <img src="https://i.postimg.cc/zXXS8FsG/image.png"
+                                    <img src="assets/Photo/gallery-01-race.png"
                                          alt="Đua xe"
-                                         onerror="this.src='https://placehold.co/600x500/111111/ffffff?text=PALETO+WOODS'"
+                                         onerror="this.style.display='none'"
                                          class="w-full h-full object-cover grayscale contrast-125 group-hover:scale-105 group-hover:grayscale-0 transition-all duration-500">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
                                     <div class="absolute top-3 left-3 px-2.5 py-1 bg-black/80 backdrop-blur border border-white/20 font-mono text-[10px] font-bold tracking-widest text-white">
@@ -1026,9 +1019,9 @@
                         <article onclick="selectGalleryCard(1)" class="gallery-card torn-monochrome-card shrink-0 w-[265px] sm:w-[310px] lg:w-[330px] cursor-pointer group" data-index="1" data-title="HẺM TỐI DOWNTOWN" data-code="SECTOR // 02-ALLEY" data-desc="Những con hẻm ánh sáng gắt giữa lòng đô thị — điểm hẹn thương lượng và săn đuổi nghẹt thở.">
                             <div class="torn-frame-border torn-frame-clip bg-white/20 p-[2px] transition-all">
                                 <div class="torn-frame-clip relative h-[235px] sm:h-[265px] bg-dark-900 overflow-hidden">
-                                    <img src="https://i.postimg.cc/9FK4KPCF/image.png"
+                                    <img src="assets/Photo/gallery-02-downtown.png"
                                          alt="Downtown"
-                                         onerror="this.src='https://placehold.co/600x500/111111/ffffff?text=DOWNTOWN+ALLEY'"
+                                         onerror="this.style.display='none'"
                                          class="w-full h-full object-cover grayscale contrast-125 group-hover:scale-105 group-hover:grayscale-0 transition-all duration-500">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
                                     <div class="absolute top-3 left-3 px-2.5 py-1 bg-black/80 backdrop-blur border border-white/20 font-mono text-[10px] font-bold tracking-widest text-white">
@@ -1045,9 +1038,9 @@
                         <article onclick="selectGalleryCard(2)" class="gallery-card torn-monochrome-card shrink-0 w-[265px] sm:w-[310px] lg:w-[330px] cursor-pointer group" data-index="2" data-title="TỔ CHỨC & ĐẶC VỤ NGẦM" data-code="SECTOR // 03-SYNDICATE" data-desc="Các băng nhóm có cốt truyện chặt chẽ, phân vai rõ ràng và những nước cờ chiến thuật đầy toan tính.">
                             <div class="torn-frame-border torn-frame-clip bg-white/20 p-[2px] transition-all">
                                 <div class="torn-frame-clip relative h-[235px] sm:h-[265px] bg-dark-900 overflow-hidden">
-                                    <img src="https://i.postimg.cc/Prgx2tQh/image.png"
+                                    <img src="assets/Photo/gallery-03-syndicate.png"
                                          alt="Tổ chức ngầm"
-                                         onerror="this.src='https://placehold.co/600x500/111111/ffffff?text=SYNDICATE+OPS'"
+                                         onerror="this.style.display='none'"
                                          class="w-full h-full object-cover grayscale contrast-125 group-hover:scale-105 group-hover:grayscale-0 transition-all duration-500">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
                                     <div class="absolute top-3 left-3 px-2.5 py-1 bg-black/80 backdrop-blur border border-white/20 font-mono text-[10px] font-bold tracking-widest text-white">
@@ -1064,9 +1057,9 @@
                         <article onclick="selectGalleryCard(3)" class="gallery-card torn-monochrome-card shrink-0 w-[265px] sm:w-[310px] lg:w-[330px] cursor-pointer group" data-index="3" data-title="TRẤN ÁP & AN NINH THÀNH PHỐ" data-code="SECTOR // 04-TACTICAL" data-desc="Lực lượng thực thi pháp luật và các pha phối hợp kiểm soát tình huống căng thẳng khắp Los Santos.">
                             <div class="torn-frame-border torn-frame-clip bg-white/20 p-[2px] transition-all">
                                 <div class="torn-frame-clip relative h-[235px] sm:h-[265px] bg-dark-900 overflow-hidden">
-                                    <img src="https://i.postimg.cc/brGy9MGs/image.png"
+                                    <img src="assets/Photo/gallery-04-city-security.png"
                                          alt="An ninh thành phố"
-                                         onerror="this.src='https://placehold.co/600x500/111111/ffffff?text=METRO+SECURITY'"
+                                         onerror="this.style.display='none'"
                                          class="w-full h-full object-cover grayscale contrast-125 group-hover:scale-105 group-hover:grayscale-0 transition-all duration-500">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
                                     <div class="absolute top-3 left-3 px-2.5 py-1 bg-black/80 backdrop-blur border border-white/20 font-mono text-[10px] font-bold tracking-widest text-white">
@@ -1083,9 +1076,9 @@
                         <article onclick="selectGalleryCard(4)" class="gallery-card torn-monochrome-card shrink-0 w-[265px] sm:w-[310px] lg:w-[330px] cursor-pointer group" data-index="4" data-title="ĐẠI DƯƠNG & THỬ THÁCH SINH TỒN" data-code="SECTOR // 05-OCEAN" data-desc="Khám phá vùng biển sâu, các hoạt động giải cứu, lặn tìm kho báu và những pha hành động độc đáo.">
                             <div class="torn-frame-border torn-frame-clip bg-white/20 p-[2px] transition-all">
                                 <div class="torn-frame-clip relative h-[235px] sm:h-[265px] bg-dark-900 overflow-hidden">
-                                    <img src="https://i.postimg.cc/pd2P6yhT/image.png"
+                                    <img src="assets/Photo/gallery-05-medical-team.png"
                                          alt="Đội ngũ y tế"
-                                         onerror="this.src='https://placehold.co/600x500/111111/ffffff?text=DEEP+OCEAN'"
+                                         onerror="this.style.display='none'"
                                          class="w-full h-full object-cover grayscale contrast-125 group-hover:scale-105 group-hover:grayscale-0 transition-all duration-500">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
                                     <div class="absolute top-3 left-3 px-2.5 py-1 bg-black/80 backdrop-blur border border-white/20 font-mono text-[10px] font-bold tracking-widest text-white">
@@ -1102,9 +1095,9 @@
                         <article onclick="selectGalleryCard(5)" class="gallery-card torn-monochrome-card shrink-0 w-[265px] sm:w-[310px] lg:w-[330px] cursor-pointer group" data-index="5" data-title="CUNG ĐƯỜNG & VĂN HÓA XE" data-code="SECTOR // 06-HIGHWAY" data-desc="Từ những chiếc motor đường trường đến dàn xe độ cá nhân hóa, viết tiếp hành trình công dân tự do.">
                             <div class="torn-frame-border torn-frame-clip bg-white/20 p-[2px] transition-all">
                                 <div class="torn-frame-clip relative h-[235px] sm:h-[265px] bg-dark-900 overflow-hidden">
-                                    <img src="https://i.postimg.cc/tC3TSKSS/image.png"
+                                    <img src="assets/Photo/gallery-06-freeway.png"
                                          alt="Tự do"
-                                         onerror="this.src='https://placehold.co/600x500/111111/ffffff?text=HIGHWAY+RUN'"
+                                         onerror="this.style.display='none'"
                                          class="w-full h-full object-cover grayscale contrast-125 group-hover:scale-105 group-hover:grayscale-0 transition-all duration-500">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
                                     <div class="absolute top-3 left-3 px-2.5 py-1 bg-black/80 backdrop-blur border border-white/20 font-mono text-[10px] font-bold tracking-widest text-white">
@@ -2053,88 +2046,39 @@
                         SỰ KIỆN <span class="underline decoration-white/30 underline-offset-8">GRAND RP</span>
                     </h1>
                     <span class="px-3 py-1 rounded-full bg-gradient-to-r from-orange-500 to-red-500 text-white font-mono font-extrabold text-xs uppercase tracking-widest">
-                        HOT SEASON
+                        SỰ KIỆN MỚI
                     </span>
                 </div>
                 <p class="text-sm sm:text-base text-neutral-400 max-w-2xl leading-relaxed mb-8">
-                    Tham gia các giải đấu, sự kiện cốt truyện và chiến dịch cộng đồng được tổ chức định kỳ trong thành phố.
+                    Sự kiện Chrismart của GRAND ROLEPLAY. Thông tin chi tiết sẽ được bổ sung sau.
                 </p>
 
-                <div class="flex flex-wrap items-center gap-2.5 mb-10">
-                    <button type="button" data-event-filter="all" onclick="filterEvents('all')" class="event-filter-btn px-4 py-2 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-wider">
-                        Tất cả sự kiện
-                    </button>
-                    <button type="button" data-event-filter="street-race" onclick="filterEvents('street-race')" class="event-filter-btn px-4 py-2 rounded-xl bg-dark-800 hover:bg-dark-750 border border-white/15 text-neutral-300 hover:text-white font-semibold text-xs uppercase tracking-wider">
-                        Đua xe & Tốc độ
-                    </button>
-                    <button type="button" data-event-filter="heist-week" onclick="filterEvents('heist-week')" class="event-filter-btn px-4 py-2 rounded-xl bg-dark-800 hover:bg-dark-750 border border-white/15 text-neutral-300 hover:text-white font-semibold text-xs uppercase tracking-wider">
-                        Cốt truyện & Thế giới ngầm
-                    </button>
-                </div>
-
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="event-card bg-dark-800 border border-white/15 hover:border-white rounded-2xl overflow-hidden flex flex-col justify-between transition-all" data-category="street-race">
+                    <article class="md:col-start-2 bg-dark-800 border border-white/15 hover:border-white rounded-2xl overflow-hidden flex flex-col justify-between transition-all">
                         <div>
-                            <div class="relative h-48 bg-dark-900 border-b border-white/10">
-                                <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Vinewood Night Drift" onerror="this.style.display='none'" class="w-full h-full object-cover grayscale contrast-125 opacity-55">
-                                <span class="absolute top-4 left-4 px-2.5 py-1 rounded bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-extrabold uppercase tracking-wider">HOT</span>
-                                <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/15 text-[11px] font-mono text-neutral-200">20:00 • TỐI NAY</span>
+                            <div class="relative h-48 bg-dark-900 border-b border-white/10 flex items-center justify-center overflow-hidden">
+                                <div class="absolute inset-0 bg-grid-pattern opacity-40" aria-hidden="true"></div>
+                                <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-48 rounded-full bg-white/[0.08] blur-3xl" aria-hidden="true"></div>
+                                <div class="relative flex flex-col items-center gap-3 text-white">
+                                    <i data-lucide="store" class="w-10 h-10"></i>
+                                    <span class="font-display italic font-bold text-xl uppercase tracking-[0.2em]">Chrismart</span>
+                                </div>
+                                <span class="absolute top-4 left-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/20 text-white text-[10px] font-bold uppercase tracking-wider">SỰ KIỆN</span>
+                                <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/15 text-[11px] font-mono text-neutral-200">THÔNG TIN SẮP CÓ</span>
                             </div>
                             <div class="p-6">
-                                <h3 class="font-display italic font-bold text-2xl uppercase text-white mb-2">Vinewood Night Drift Cup</h3>
+                                <h3 class="font-display italic font-bold text-2xl uppercase text-white mb-2">Chrismart</h3>
                                 <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                                    Giải đua drift đêm qua các cung đường đèo Vinewood với sự giám sát an ninh từ LSPD và phần thưởng độc quyền.
+                                    Thông tin chi tiết về sự kiện sẽ được cập nhật sau.
                                 </p>
                             </div>
                         </div>
                         <div class="px-6 pb-6">
-                            <button type="button" onclick="showToast('Đã đăng ký nhận thông báo cho sự kiện Vinewood Night Drift Cup.')" class="w-full py-3 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-xs uppercase tracking-wider">
-                                ĐĂNG KÝ THAM DỰ
+                            <button type="button" disabled class="w-full py-3 rounded-xl bg-dark-900 border border-white/20 text-neutral-500 font-bold text-xs uppercase tracking-wider cursor-not-allowed">
+                                THÔNG TIN SỰ KIỆN
                             </button>
                         </div>
-                    </div>
-
-                    <div class="event-card bg-dark-800 border border-white/15 hover:border-white rounded-2xl overflow-hidden flex flex-col justify-between transition-all" data-category="heist-week">
-                        <div>
-                            <div class="relative h-48 bg-dark-900 border-b border-white/10">
-                                <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80" alt="Pacific Bank Heist Arc" onerror="this.style.display='none'" class="w-full h-full object-cover grayscale contrast-125 opacity-55">
-                                <span class="absolute top-4 left-4 px-2.5 py-1 rounded bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-extrabold uppercase tracking-wider">HOT</span>
-                                <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/15 text-[11px] font-mono text-neutral-200">CUỐI TUẦN</span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="font-display italic font-bold text-2xl uppercase text-white mb-2">Chiến Dịch Pacific Vault</h3>
-                                <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                                    Chuỗi kịch bản nhập vai đối đầu giữa các tổ chức ngầm và lực lượng đặc nhiệm SWAT với luật thương lượng chặt chẽ.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="px-6 pb-6">
-                            <button type="button" onclick="navigateToView('rules')" class="w-full py-3 rounded-xl bg-dark-900 hover:bg-white hover:text-black border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition-colors">
-                                XEM LUẬT SỰ KIỆN
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="event-card bg-dark-800 border border-white/15 hover:border-white rounded-2xl overflow-hidden flex flex-col justify-between transition-all" data-category="street-race">
-                        <div>
-                            <div class="relative h-48 bg-dark-900 border-b border-white/10">
-                                <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80" alt="Citizen Expo" onerror="this.style.display='none'" class="w-full h-full object-cover grayscale contrast-125 opacity-55">
-                                <span class="absolute top-4 left-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">CỘNG ĐỒNG</span>
-                                <span class="absolute top-4 right-4 px-2.5 py-1 rounded bg-dark-950/90 border border-white/15 text-[11px] font-mono text-neutral-200">THỨ BẢY</span>
-                            </div>
-                            <div class="p-6">
-                                <h3 class="font-display italic font-bold text-2xl uppercase text-white mb-2">Hội Chợ Khởi Nghiệp Los Santos</h3>
-                                <p class="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                                    Ngày hội giao lưu doanh nghiệp, tuyển dụng nhân sự IC và trưng bày xe độ dành cho công dân toàn thành phố.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="px-6 pb-6">
-                            <button type="button" onclick="navigateToView('home')" class="w-full py-3 rounded-xl bg-dark-900 hover:bg-white hover:text-black border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition-colors">
-                                ĐĂNG KÝ WHITELIST
-                            </button>
-                        </div>
-                    </div>
+                    </article>
                 </div>
             </div>
         </div>
@@ -3056,7 +3000,7 @@
             }
         }
 
-        function navigateToView(viewName, subFilter = null) {
+        function navigateToView(viewName) {
             const allowedViews = ['home', 'whitelist', 'rules', 'guide', 'server-info', 'events'];
             const targetView = allowedViews.includes(viewName) ? viewName : 'home';
             const previousView = currentView;
@@ -3080,10 +3024,6 @@
                     link.classList.toggle('is-active', link.getAttribute('data-nav') === targetView);
                 });
                 moveLiquidNavIndicator(targetView);
-
-                if (targetView === 'events' && subFilter) {
-                    filterEvents(subFilter);
-                }
 
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 lucide.createIcons();
@@ -3571,19 +3511,6 @@
             } catch (e) {}
             document.body.removeChild(temp);
             markStepAndNotify(4, 'Đã sao chép lệnh kết nối F8: connect play.grandrp.vn');
-        }
-
-        function filterEvents(category) {
-            document.querySelectorAll('.event-filter-btn').forEach(btn => {
-                const active = btn.getAttribute('data-event-filter') === category;
-                btn.className = active
-                    ? 'event-filter-btn px-4 py-2 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-wider'
-                    : 'event-filter-btn px-4 py-2 rounded-xl bg-dark-800 hover:bg-dark-750 border border-white/15 text-neutral-300 hover:text-white font-semibold text-xs uppercase tracking-wider';
-            });
-            document.querySelectorAll('.event-card').forEach(card => {
-                const match = category === 'all' || card.getAttribute('data-category') === category;
-                card.classList.toggle('hidden', !match);
-            });
         }
 
         renderRulesHub();
