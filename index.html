@@ -1308,7 +1308,7 @@
                                     <label for="real-name" class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2">
                                         Họ và tên thật / Biệt danh <span class="text-neutral-500"></span>
                                     </label>
-                                    <input type="text" id="real-name" placeholder="Ví dụ: Lương Triệu Vỹ" class="w-full px-4 py-3 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-white text-sm outline-none transition-colors">
+                                    <input type="text" id="real-name" placeholder="Ví dụ: Nguyễn Văn A" class="w-full px-4 py-3 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-white text-sm outline-none transition-colors">
                                 </div>
 
                                 <div>
@@ -1334,9 +1334,9 @@
 
                             <div>
                                 <label for="steam-url" class="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2">
-                                    Link Steam Profile <span class="text-white">*</span> <span class="text-neutral-500 font-normal">(Bắt buộc để liên kết Hex ID FiveM)</span>
+                                    Link Steam Profile <span class="text-neutral-500 font-normal">(Không bắt buộc)</span>
                                 </label>
-                                <input type="url" id="steam-url" required placeholder="https://steamcommunity.com/id/ten_cua_ban hoặc /profiles/7656119..." class="w-full px-4 py-3 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-white text-sm font-mono outline-none transition-colors">
+                                <input type="url" id="steam-url" placeholder="Nếu có: https://steamcommunity.com/id/... hoặc /profiles/..." class="w-full px-4 py-3 rounded-xl bg-dark-900 border border-white/15 focus:border-white text-white text-sm font-mono outline-none transition-colors">
                                 <p id="steam-error" class="hidden text-xs text-red-400 mt-1.5">Vui lòng nhập đúng định dạng liên kết Steam Community (https://steamcommunity.com/...).</p>
                             </div>
 
@@ -1549,7 +1549,7 @@
                                 </div>
                                 <div class="bg-dark-900/70 border border-white/10 rounded-xl p-4 sm:col-span-2 lg:col-span-3">
                                     <span class="text-[11px] uppercase tracking-wider text-neutral-500 block mb-1">Steam Profile Đã Liên Kết</span>
-                                    <span id="receipt-steam" class="font-mono text-xs sm:text-sm text-neutral-200 break-all">https://steamcommunity.com/id/grandcitizen</span>
+                                    <span id="receipt-steam" class="font-mono text-xs sm:text-sm text-neutral-200 break-all">Chưa cung cấp</span>
                                 </div>
                             </div>
 
@@ -3863,7 +3863,7 @@
 
             const steamError = document.getElementById('steam-error');
             const steamRegex = /^https?:\/\/(steamcommunity\.com\/(id|profiles)\/[a-zA-Z0-9_-]+\/?)/i;
-            if (!steamRegex.test(steamUrlVal)) {
+            if (steamUrlVal && !steamRegex.test(steamUrlVal)) {
                 steamError.classList.remove('hidden');
                 isValid = false;
             } else {
@@ -3905,7 +3905,7 @@
                 real_name: realNameVal || null,
                 real_gender: realGenderVal,
                 birth_year: birthYearVal,
-                steam_url: steamUrlVal,
+                steam_url: steamUrlVal || null,
                 char_name: charNameVal,
                 char_gender: charGenderVal,
                 char_dob: charDobVal,
@@ -4362,7 +4362,7 @@
             document.getElementById('receipt-real-gender').textContent = app.realGender || 'Chưa khai báo';
             document.getElementById('receipt-discord').textContent = `${app.discordUsername} (${app.discordId})`;
             document.getElementById('receipt-exp').textContent = app.rpExp;
-            document.getElementById('receipt-steam').textContent = app.steamUrl;
+            document.getElementById('receipt-steam').textContent = app.steamUrl || 'Chưa cung cấp';
 
             document.getElementById('receipt-backstory-text').textContent = app.backstoryText;
             document.getElementById('receipt-q1-text').textContent = app.q1;
